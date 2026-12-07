@@ -20,12 +20,13 @@ const artifact = JSON.parse(
 const MNEMONIC = 'test test test test test test test test test test test junk'
 const ACCOUNTS = [
   { label: '플랫폼 관리자', kind: 'admin' },
-  { label: '하이랜드 크라운 증류소', kind: 'distillery' },
-  { label: '아일라 미스트 증류소', kind: 'distillery' },
+  { label: '조니워커 (디아지오)', kind: 'distillery' },
+  { label: '와일드터키 증류소', kind: 'distillery' },
   { label: '에든버러 보세창고', kind: 'warehouse' },
   { label: '수집가 김서준', kind: 'collector' },
   { label: '수집가 이하은', kind: 'collector' },
   { label: '경매 바이어 박도윤', kind: 'collector' },
+  { label: '글렌피딕 증류소', kind: 'distillery' },
 ].map((a, i) => {
   const w = ethers.HDNodeWallet.fromPhrase(MNEMONIC, undefined, `m/44'/60'/0'/0/${i}`)
   return { ...a, address: w.address, privateKey: w.privateKey }
@@ -74,63 +75,67 @@ async function main() {
     const on = (d, fn) => steps.push([d.length === 10 ? `${d}T03:00:00Z` : d, fn])
     const bottle = (id, b, tag) => ({ ...b, tag: tag.address })
 
-    // ── 병 #1: 하이랜드 크라운 30년 — 창고 보관 중 두 번 거래, 봉인 유지 (정상 진품)
-    const t1 = tagWallet('HC30-1994-0042')
-    on('2024-03-14T02:00:00Z', () => as(HC).registerBottle(bottle(1, {
-      name: 'Highland Crown 30 Year Old', distillery: '하이랜드 크라운 증류소', vintage: 1994, ageYears: 30,
-      caskType: 'Oloroso Sherry Butt', serial: 'HC30-1994-0042' }, t1)))
-    on('2024-03-20T08:00:00Z', () => as(HC).consign(1, W))
+    // 실제 제품을 바탕으로 한 시연용 가상 이력이다 (거래·보관·개봉 기록은 지어낸 것).
+    const JW = HC, WT = IM, GF = 7
+
+    // ── 병 #1: 조니워커 블루라벨 — 보세창고 보관 중 두 번 거래, 봉인 유지 (정상 진품)
+    //    블루라벨은 병마다 고유 병 번호가 인쇄돼 있어 위조품이 많은 대표 사례다.
+    const t1 = tagWallet('JWB-LG7A3091')
+    on('2024-03-14T02:00:00Z', () => as(JW).registerBottle(bottle(1, {
+      name: 'Johnnie Walker Blue Label', distillery: '조니워커 (디아지오) · 스코틀랜드', vintage: 0, ageYears: 0,
+      caskType: 'Blended Scotch · 희귀 원액 블렌드', serial: 'LG7A3091JW' }, t1)))
+    on('2024-03-20T08:00:00Z', () => as(JW).consign(1, W))
     on('2024-03-22T05:30:00Z', () => as(WH).checkIn(1, '본드 볼트 B-12 (온습도 제어 구역)'))
     for (const [d, t, h] of [
       ['2024-06-01', 142, 66], ['2024-09-01', 151, 64], ['2024-12-01', 128, 68],
       ['2025-03-01', 133, 67], ['2025-06-01', 147, 65], ['2025-09-01', 152, 63],
       ['2025-12-01', 126, 69], ['2026-03-01', 131, 67], ['2026-06-01', 145, 65], ['2026-09-01', 149, 64],
     ]) on(d, () => as(WH).logEnvironment(1, t, h, '정기 점검'))
-    on('2025-01-10T11:00:00Z', () => as(HC).list(1, eth('4')))
-    on('2025-01-18T13:20:00Z', () => as(KIM).buy(1, { value: eth('4') }))
-    on('2026-04-02T09:00:00Z', () => as(KIM).list(1, eth('6.2')))
-    on('2026-04-11T15:45:00Z', () => as(LEE).buy(1, { value: eth('6.2') }))
-    demoTags.push({ label: '진품 · Highland Crown 30', bottleId: 1, address: t1.address, privateKey: t1.privateKey, opened: false })
+    on('2025-01-10T11:00:00Z', () => as(JW).list(1, eth('0.08')))
+    on('2025-01-18T13:20:00Z', () => as(KIM).buy(1, { value: eth('0.08') }))
+    on('2026-04-02T09:00:00Z', () => as(KIM).list(1, eth('0.11')))
+    on('2026-04-11T15:45:00Z', () => as(LEE).buy(1, { value: eth('0.11') }))
+    demoTags.push({ label: '진품 · 블루라벨 LG7A3091', bottleId: 1, address: t1.address, privateKey: t1.privateKey, opened: false })
 
-    // ── 병 #2: 아일라 미스트 25년 — 판매·양도 후 개봉됨 (공병 리필 시나리오의 기준)
-    const t2 = tagWallet('IM25-2000-0107')
-    on('2024-05-08T02:00:00Z', () => as(IM).registerBottle(bottle(2, {
-      name: 'Islay Mist 25 Year Old', distillery: '아일라 미스트 증류소', vintage: 2000, ageYears: 25,
-      caskType: 'First-fill Bourbon Barrel', serial: 'IM25-2000-0107' }, t2)))
-    on('2024-07-01T09:00:00Z', () => as(IM).list(2, eth('2.4')))
-    on('2024-07-03T10:00:00Z', () => as(KIM).buy(2, { value: eth('2.4') }))
+    // ── 병 #2: 와일드터키 레어 브리드 — 판매·양도 후 개봉됨 (빈 병 리필 시나리오의 기준)
+    const t2 = tagWallet('WTRB-B0427')
+    on('2024-05-08T02:00:00Z', () => as(WT).registerBottle(bottle(2, {
+      name: 'Wild Turkey Rare Breed', distillery: '와일드터키 증류소 · 켄터키 로렌스버그', vintage: 0, ageYears: 0,
+      caskType: 'New American Oak (#4 앨리게이터 차) · 배럴 프루프', serial: 'WT-RB-B0427' }, t2)))
+    on('2024-07-01T09:00:00Z', () => as(WT).list(2, eth('0.02')))
+    on('2024-07-03T10:00:00Z', () => as(KIM).buy(2, { value: eth('0.02') }))
     on('2025-02-14T12:00:00Z', () => as(KIM).transfer(2, ACCOUNTS[PARK].address))
     on('2025-12-24T20:00:00Z', async () => {
       const sig = await t2.signMessage(ethers.getBytes(await as(PARK).openedDigest(2)))
       return as(PARK).reportOpened(2, sig)
     })
-    demoTags.push({ label: '개봉됨 · Islay Mist 25', bottleId: 2, address: t2.address, privateKey: t2.privateKey, opened: true })
+    demoTags.push({ label: '개봉됨 · 와일드터키 레어 브리드', bottleId: 2, address: t2.address, privateKey: t2.privateKey, opened: true })
 
-    // ── 병 #3: 아일라 미스트 21년 캐스크 스트렝스 — 창고 입출고 후 2차 시장 매물
-    const t3 = tagWallet('IM21-2004-0311')
-    on('2025-04-02T02:00:00Z', () => as(IM).registerBottle(bottle(3, {
-      name: 'Islay Mist 21 Year Old Cask Strength', distillery: '아일라 미스트 증류소', vintage: 2004, ageYears: 21,
-      caskType: 'Oloroso & Bourbon Marriage', serial: 'IM21-2004-0311' }, t3)))
-    on('2025-04-20T02:00:00Z', () => as(IM).transfer(3, ACCOUNTS[LEE].address))
+    // ── 병 #3: 글렌피딕 12년 — 창고 입출고 후 2차 시장 매물
+    const t3 = tagWallet('GF12-2012-0311')
+    on('2025-04-02T02:00:00Z', () => as(GF).registerBottle(bottle(3, {
+      name: 'Glenfiddich 12 Year Old', distillery: '글렌피딕 증류소 · 스페이사이드 더프타운', vintage: 2012, ageYears: 12,
+      caskType: 'American Bourbon & European Sherry Oak', serial: 'GF12-2012-0311' }, t3)))
+    on('2025-04-20T02:00:00Z', () => as(GF).transfer(3, ACCOUNTS[LEE].address))
     on('2025-05-02T02:00:00Z', () => as(LEE).consign(3, W))
     on('2025-05-03T02:00:00Z', () => as(WH).checkIn(3, '본드 볼트 A-04'))
     on('2025-08-01', () => as(WH).logEnvironment(3, 155, 62, '정기 점검'))
     on('2025-11-01', () => as(WH).logEnvironment(3, 129, 68, '정기 점검'))
     on('2026-11-02', () => as(WH).checkOut(3, '소유자 요청 반출'))
-    on('2026-11-15', () => as(LEE).list(3, eth('2.8')))
-    demoTags.push({ label: '진품 · Islay Mist 21 CS', bottleId: 3, address: t3.address, privateKey: t3.privateKey, opened: false })
+    on('2026-11-15', () => as(LEE).list(3, eth('0.03')))
+    demoTags.push({ label: '진품 · 글렌피딕 12년', bottleId: 3, address: t3.address, privateKey: t3.privateKey, opened: false })
 
-    // ── 병 #4: 하이랜드 크라운 18년 — 증류소 직판 중
-    const t4 = tagWallet('HC18-2008-1180')
-    on('2026-10-05T02:00:00Z', () => as(HC).registerBottle(bottle(4, {
-      name: 'Highland Crown 18 Year Old', distillery: '하이랜드 크라운 증류소', vintage: 2008, ageYears: 18,
-      caskType: 'European Oak', serial: 'HC18-2008-1180' }, t4)))
-    on('2026-10-06T02:00:00Z', () => as(HC).list(4, eth('1.5')))
-    demoTags.push({ label: '진품 · Highland Crown 18', bottleId: 4, address: t4.address, privateKey: t4.privateKey, opened: false })
+    // ── 병 #4: 조니워커 블루라벨 (다른 병 번호) — 증류소 직판 중
+    const t4 = tagWallet('JWB-LG8C1180')
+    on('2026-10-05T02:00:00Z', () => as(JW).registerBottle(bottle(4, {
+      name: 'Johnnie Walker Blue Label', distillery: '조니워커 (디아지오) · 스코틀랜드', vintage: 0, ageYears: 0,
+      caskType: 'Blended Scotch · 희귀 원액 블렌드', serial: 'LG8C1180JW' }, t4)))
+    on('2026-10-06T02:00:00Z', () => as(JW).list(4, eth('0.09')))
+    demoTags.push({ label: '진품 · 블루라벨 LG8C1180', bottleId: 4, address: t4.address, privateKey: t4.privateKey, opened: false })
 
-    // ── 위조 태그: 병 #1의 ID를 복제했지만 서명키는 다르다 (칩 복제 시도)
+    // ── 위조 태그: 병 #1(블루라벨)의 ID를 복제했지만 서명키는 다르다 (칩 복제 시도)
     const fake = tagWallet('counterfeit-of-1')
-    demoTags.push({ label: '위조 · #1 ID 복제 태그', bottleId: 1, address: fake.address, privateKey: fake.privateKey, opened: false, counterfeit: true })
+    demoTags.push({ label: '위조 · 블루라벨 #1 복제 태그', bottleId: 1, address: fake.address, privateKey: fake.privateKey, opened: false, counterfeit: true })
 
     steps.sort((a, b) => a[0].localeCompare(b[0]))
     for (const [d, fn] of steps) await at(d, fn)

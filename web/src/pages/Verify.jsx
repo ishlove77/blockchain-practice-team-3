@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { loadHistory, readContract, normalizeBottle, explainError, fmtDate, fmtEth, short } from '../lib/chain'
 import { listTags } from '../lib/tags'
 import { READERS, tapWith, webNfcSupported, scanTag, writeBottleUrl } from '../lib/nfc'
-import { BottleArt, BottleSummary, Timeline, EnvChart } from '../components/Bottle'
+import { BottleArt, BottleSummary, Timeline, EnvChart, bottleMetaText } from '../components/Bottle'
 
 const ZERO = '0x0000000000000000000000000000000000000000'
 
@@ -149,7 +149,7 @@ export default function Verify({ nameOf, send, busy, bottles, arg, nfcLanding })
             <div className="passport-art">
               <span className="passport-caption">DIGITAL BOTTLE PASSPORT</span>
               <BottleArt bottle={featured} size={242} />
-              <span className="passport-art-label">{featured.vintage} · {featured.ageYears} YEARS</span>
+              <span className="passport-art-label">{featured.ageYears ? `${featured.vintage} · ${featured.ageYears} YEARS` : 'NO AGE STATEMENT'}</span>
             </div>
             <div className="passport-content">
               <span className="eyebrow">등록된 한 병 · #{featured.id}</span>
@@ -189,7 +189,7 @@ export default function Verify({ nameOf, send, busy, bottles, arg, nfcLanding })
         <div className="registered-grid">
           {bottles.map((bottle) => <button className={`registered-bottle ${result?.bottle?.id === bottle.id ? 'selected' : ''}`} key={bottle.id} onClick={() => doLookup(bottle.id)} disabled={loading}>
             <div className="registered-bottle-art"><BottleArt bottle={bottle} size={98} /><span className="registered-bottle-id">#{bottle.id}</span></div>
-            <div className="registered-bottle-info"><span className={`state-chip ${bottle.opened ? 'opened' : 'registered'}`}>{bottle.opened ? '개봉 기록 있음' : '개봉 기록 없음'}</span><strong className="registered-bottle-name">{bottle.name}</strong><span className="registered-bottle-meta">{bottle.vintage} 증류 · {bottle.ageYears}년 숙성</span><span className="registered-bottle-footer">{bottle.forSale ? `${fmtEth(bottle.price)} · 판매 중` : '출고부터 이력 확인'}</span></div>
+            <div className="registered-bottle-info"><span className={`state-chip ${bottle.opened ? 'opened' : 'registered'}`}>{bottle.opened ? '개봉 기록 있음' : '개봉 기록 없음'}</span><strong className="registered-bottle-name">{bottle.name}</strong><span className="registered-bottle-meta">{bottleMetaText(bottle)}</span><span className="registered-bottle-footer">{bottle.forSale ? `${fmtEth(bottle.price)} · 판매 중` : '출고부터 이력 확인'}</span></div>
           </button>)}
         </div>
         {!bottles.length && <p className="empty">아직 표시할 병이 없습니다. 체인 연결 후 등록된 병이 나타납니다.</p>}

@@ -433,3 +433,10 @@ main:focus { outline: none; }
 .nfc-scan-panel .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; }
 .nfc-scan-panel .kv dt { color: var(--muted, #777); }
 .nfc-scan-panel .kv dd { margin: 0; overflow-wrap: anywhere; }
+
+/* 제품 사진 병 */
+.bottle-photo { display: inline-flex; align-items: flex-end; justify-content: center; position: relative; }
+.bottle-photo img { max-height: 100%; max-width: 260%; object-fit: contain; filter: drop-shadow(0 10px 12px #2a1a0c33); user-select: none; }
+.bottle-photo.opened img { filter: drop-shadow(0 10px 12px #2a1a0c33) saturate(.55); }
+.market-card .bottle-summary > .bottle-photo { display: flex; }
+.market-card .bottle-summary > .bottle-photo img { max-width: 100%; }

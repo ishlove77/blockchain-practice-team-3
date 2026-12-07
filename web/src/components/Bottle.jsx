@@ -4,15 +4,36 @@ export function SealBadge({ opened }) {
   return opened ? <span className="badge danger">개봉 기록 있음</span> : <span className="badge ok">개봉 기록 없음</span>
 }
 
+// 시연용 제품 사진 (위키미디어 커먼즈, 배경 제거). 병 이름으로 매칭하고 없으면 일러스트를 그린다.
+const PHOTOS = [
+  [/blue label|johnnie walker/i, '/bottles/blue.png'],
+  [/wild turkey/i, '/bottles/turkey.png'],
+  [/glenfiddich/i, '/bottles/glen.png'],
+]
+export const bottlePhoto = (bottle) => PHOTOS.find(([re]) => re.test(bottle?.name ?? ''))?.[1]
+
+/** 증류 연도·숙성 연수 문구. 숙성 연수가 없는(NAS) 블렌디드는 0으로 등록한다. */
+export const vintageText = (b) => (b.vintage ? `${b.vintage} 증류` : '빈티지 미표기')
+export const ageText = (b) => (b.ageYears ? `${b.ageYears}년 숙성` : '숙성 연수 미표기(NAS)')
+export const bottleMetaText = (b) => (b.vintage ? `${vintageText(b)} · ${ageText(b)}` : ageText(b))
+
 export function BottleArt({ bottle, size = 64 }) {
+  const photo = bottlePhoto(bottle)
+  if (photo) {
+    return (
+      <span className={`bottle-art bottle-photo ${bottle.opened ? 'opened' : ''}`} style={{ height: size, width: size * 0.42 }} aria-hidden="true">
+        <img src={photo} alt="" loading="lazy" draggable="false" />
+      </span>
+    )
+  }
   const hue = (bottle.id * 47) % 40
   return (
     <svg className="bottle-art" width={size * 0.55} height={size} viewBox="0 0 55 100" aria-hidden="true">
       <rect x="21" y="2" width="13" height="14" rx="2" fill={bottle.opened ? '#9b9b9b' : '#7a1f1f'} />
       <path d="M22 16h11v12c0 4 12 8 12 18v46c0 4-3 6-6 6H16c-3 0-6-2-6-6V46c0-10 12-14 12-18z" fill={`hsl(${25 + hue} 70% 32%)`} />
       <rect x="12" y="52" width="31" height="26" rx="2" fill="#f3e9d2" />
-      <text x="27.5" y="66" textAnchor="middle" fontSize="8" fontWeight="700" fill="#3b2412">{bottle.ageYears}</text>
-      <text x="27.5" y="74" textAnchor="middle" fontSize="4.5" fill="#3b2412">YEARS</text>
+      <text x="27.5" y="66" textAnchor="middle" fontSize="8" fontWeight="700" fill="#3b2412">{bottle.ageYears || 'NAS'}</text>
+      <text x="27.5" y="74" textAnchor="middle" fontSize="4.5" fill="#3b2412">{bottle.ageYears ? 'YEARS' : ''}</text>
       {bottle.opened && <path d="M18 8l19 6" stroke="#c0392b" strokeWidth="2.5" />}
     </svg>
   )
@@ -27,7 +48,7 @@ export function BottleSummary({ bottle, nameOf, children }) {
           <span className="bottle-id">#{bottle.id}</span> {bottle.name}
         </div>
         <div className="bottle-meta">
-          {bottle.distillery} · {bottle.vintage} 증류 · {bottle.ageYears}년 · {bottle.caskType}
+          {bottle.distillery} · {bottleMetaText(bottle)} · {bottle.caskType}
         </div>
         <div className="bottle-meta">
           일련번호 <code>{bottle.serial}</code> · 소유자 <b>{nameOf(bottle.owner)}</b>
