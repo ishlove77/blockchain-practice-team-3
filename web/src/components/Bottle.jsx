@@ -1,7 +1,7 @@
 import { KIND, fmtDate, fmtEth, short } from '../lib/chain'
 
 export function SealBadge({ opened }) {
-  return opened ? <span className="badge danger">개봉됨</span> : <span className="badge ok">봉인 유지</span>
+  return opened ? <span className="badge danger">개봉 기록 있음</span> : <span className="badge ok">개봉 기록 없음</span>
 }
 
 export function BottleArt({ bottle, size = 64 }) {
@@ -51,7 +51,7 @@ export function BottleSummary({ bottle, nameOf, children }) {
 function describe(r, nameOf) {
   switch (KIND[r.kind].key) {
     case 'Registered':
-      return `NFC 봉인 태그 부착 후 출고 · ${nameOf(r.actor)} · 일련번호 ${r.note}`
+      return `증류소 최초 등록 · ${nameOf(r.actor)} · 일련번호 ${r.note}`
     case 'Consigned':
       return `${nameOf(r.actor)} → ${nameOf(r.counterparty)} 보관 위탁 요청`
     case 'CheckIn':
@@ -69,7 +69,7 @@ function describe(r, nameOf) {
     case 'Transferred':
       return `${nameOf(r.actor)} → ${nameOf(r.counterparty)} 소유권 양도`
     case 'Opened':
-      return `NFC 태그가 서명한 '개봉됨' 증거가 기록됨 (제출: ${nameOf(r.actor)})`
+      return `개봉 신고가 기록됨 (가상 태그 시뮬레이션 · 제출: ${nameOf(r.actor)})`
     default:
       return ''
   }
@@ -99,7 +99,7 @@ export function Timeline({ history, nameOf, collapseEnv = true }) {
           const last = row.items[row.items.length - 1]
           return (
             <li key={i} className={`tl ${k.tone}`}>
-              <div className="tl-dot">{k.icon}</div>
+              <div className="tl-dot" aria-hidden="true"><span className="timeline-node" /></div>
               <div className="tl-body">
                 <div className="tl-head">
                   <b>보관 환경 기록 {row.items.length}건</b>
@@ -116,7 +116,7 @@ export function Timeline({ history, nameOf, collapseEnv = true }) {
         }
         return (
           <li key={i} className={`tl ${k.tone}`}>
-            <div className="tl-dot">{k.icon}</div>
+            <div className="tl-dot" aria-hidden="true"><span className="timeline-node" /></div>
             <div className="tl-body">
               <div className="tl-head">
                 <b>{k.label}</b>
@@ -133,7 +133,8 @@ export function Timeline({ history, nameOf, collapseEnv = true }) {
 
 export function EnvChart({ history }) {
   const env = history.filter((r) => KIND[r.kind].key === 'Environment')
-  if (env.length < 2) return null
+  if (env.length === 0) return <p className="empty">아직 보관 환경 기록이 없습니다.</p>
+  if (env.length === 1) return <div className="environment-single"><strong>{env[0].temperature.toFixed(1)}°C <span>· 습도 {env[0].humidity}%</span></strong><p>{fmtDate(env[0].timestamp, true)}에 기록된 측정값입니다. 추이는 기록이 더 쌓이면 표시됩니다.</p></div>
   const W = 520
   const H = 140
   const P = { l: 34, r: 34, t: 12, b: 22 }
@@ -149,7 +150,6 @@ export function EnvChart({ history }) {
         보관 환경 추이 <span className="legend t">온도 (°C)</span> <span className="legend h">습도 (%)</span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="보관 온도와 습도 추이">
-        <rect x={P.l} y={yT(18)} width={W - P.l - P.r} height={yT(10) - yT(18)} className="band" />
         {[10, 15, 20].map((v) => (
           <g key={v}>
             <line x1={P.l} x2={W - P.r} y1={yT(v)} y2={yT(v)} className="grid" />
@@ -169,7 +169,7 @@ export function EnvChart({ history }) {
         <text x={P.l} y={H - 4} className="axis">{fmtDate(t0)}</text>
         <text x={W - P.r} y={H - 4} textAnchor="end" className="axis">{fmtDate(t1)}</text>
       </svg>
-      <div className="hint">음영 = 권장 보관 온도 10–18°C</div>
+      <div className="hint">창고 계정이 입력한 값입니다. 기록 사이의 보관 상태를 보증하지 않습니다.</div>
     </figure>
   )
 }

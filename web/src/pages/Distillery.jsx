@@ -68,8 +68,8 @@ export default function Distillery({ account, me, bottles, nameOf, send, busy })
     <div className="page">
       <h2>증류소 출고 · {me.name}</h2>
       <p className="lead">
-        병에 NFC 봉인 태그를 붙이고 병 ID를 블록체인에 등록합니다. 칩에는 <b>ID와 서명키만</b> 들어가고, 이후의 이력은 모두
-        체인에 쌓입니다. 등록한 증류소가 첫 소유자가 됩니다.
+        병 정보와 최초 소유자를 블록체인에 등록합니다. 현재 등록 절차는 가상 태그를 생성합니다. 일반 NFC에는 등록이 끝난
+        병의 조회 주소를 저장해 연결합니다.
       </p>
       <form className="card form" onSubmit={register}>
         <div className="field wide">
@@ -94,7 +94,7 @@ export default function Distillery({ account, me, bottles, nameOf, send, busy })
         </div>
         <div className="field wide">
           <button className="primary" disabled={busy}>
-            🏷️ NFC 태그 부착 + 블록체인 등록
+            가상 태그로 병 등록
           </button>
         </div>
       </form>

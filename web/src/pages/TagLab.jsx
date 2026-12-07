@@ -14,9 +14,8 @@ export default function TagLab({ bottles }) {
     <div className="page">
       <h2>NFC 태그 시뮬레이터</h2>
       <p className="lead">
-        실물 NFC 칩 대신 이 브라우저에 보관되는 가상 태그입니다. 각 칩은 <b>병 ID</b>, 밖으로 꺼낼 수 없는 <b>서명키</b>,
-        <b> 봉인 루프 상태</b>만 가집니다. 캡을 열면 루프가 끊어져 되돌릴 수 없고, 위조범은 ID는 베낄 수 있어도 서명키는 베낄 수
-        없습니다.
+        실제 태그와 별개로, 인증·복제·개봉 상황을 비교해 보는 추가 기능 시뮬레이션입니다. 병 ID와 테스트 서명키,
+        가상의 봉인 상태를 브라우저에 저장합니다. 일반 NFC 태그로 진행하는 실물 시연은 병별 조회 주소를 여는 방식입니다.
       </p>
       <div className="tag-grid">
         {tags.map((t) => {
@@ -42,16 +41,16 @@ export default function TagLab({ bottles }) {
               </dl>
               <div className="tag-actions">
                 <a className="btn primary" href={`#/verify/${t.address}`}>
-                  📱 탭하기
+                  가상 태그 확인
                 </a>
                 {!t.opened && (
                   <button onClick={() => breakSeal(t.address)} title="봉인 루프를 끊습니다. 되돌릴 수 없습니다.">
-                    🍾 캡 개봉
+                    개봉 상황 만들기
                   </button>
                 )}
                 {!t.counterfeit && (
                   <button onClick={() => cloneTag(t)} title="병 ID만 베낀 위조 칩을 만듭니다">
-                    🧪 ID 복제
+                    복제 상황 만들기
                   </button>
                 )}
               </div>

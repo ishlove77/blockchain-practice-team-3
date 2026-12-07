@@ -17,7 +17,11 @@ if (!deployment) {
 deployment.accounts ??= []
 /** 로컬 데모: 공개 테스트 키로 계정 전환. 공개 네트워크: 브라우저 지갑(MetaMask)으로 서명 */
 export const IS_DEMO_ACCOUNTS = deployment.accounts.length > 0
-export const RPC_URL = import.meta.env.VITE_RPC_URL ?? deployment.rpcUrl
+// 로컬 데모: 휴대폰이 자기 자신의 127.0.0.1에 붙지 않도록, 같은 출처의 /rpc 로 보내면
+// Vite 개발 서버가 노트북의 anvil(127.0.0.1:8545)로 전달한다 (vite.config.js).
+export const RPC_URL =
+  import.meta.env.VITE_RPC_URL ||
+  (NETWORK === 'local' ? new URL('/rpc', window.location.origin).href : deployment.rpcUrl)
 export const explorerTx = (h) => (deployment.explorer ? `${deployment.explorer}/tx/${h}` : null)
 export const explorerAddr = (a) => (deployment.explorer ? `${deployment.explorer}/address/${a}` : null)
 
