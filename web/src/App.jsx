@@ -302,11 +302,7 @@ export default function App() {
       <footer className="foot">
         <div><b>Sealed Provenance</b><span>검수는 이력으로, 이력은 블록체인에.</span></div>
         <details><summary>기록 네트워크 정보</summary><p>{IS_DEMO_ACCOUNTS ? '로컬 테스트 체인' : (deployment.networkName ?? NETWORK)} · {deployment.chainId}</p>{explorerAddr(deployment.address) ? <a href={explorerAddr(deployment.address)} target="_blank" rel="noreferrer"><code>{deployment.address}</code></a> : <code>{deployment.address}</code>}</details>
-        <details><summary>사진 출처</summary><p className="photo-credits">병 이력은 시연용 가상 데이터입니다. 제품 사진은 위키미디어 커먼즈에서 가져와 배경을 지웠습니다:{' '}
-          <a href="https://commons.wikimedia.org/wiki/File:JW_Blue_Label.jpg" target="_blank" rel="noreferrer">JW Blue Label</a> (Iceman7840, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>) ·{' '}
-          <a href="https://commons.wikimedia.org/wiki/File:Wild_Turkey_Rare_Breed.jpg" target="_blank" rel="noreferrer">Wild Turkey Rare Breed</a> (Craiglduncan, CC0) ·{' '}
-          <a href="https://commons.wikimedia.org/wiki/File:Bottle_of_Glenfiddich_12yo.jpg" target="_blank" rel="noreferrer">Bottle of Glenfiddich 12yo</a> (Blueye, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>).
-          {' '}배경 제거본도 같은 라이선스를 따릅니다. 상표는 각 소유자의 것입니다.</p></details>
+        <details><summary>데이터·사진 안내</summary><p className="photo-credits">병 이력은 시연용 가상 데이터이며 실제 제품의 유통 기록이 아닙니다. 제품 사진과 상표는 각 브랜드 소유자의 것으로, 수업 시연 목적으로만 사용합니다.</p></details>
       </footer>
 
       {toast && (

@@ -4,17 +4,17 @@ export function SealBadge({ opened }) {
   return opened ? <span className="badge danger">개봉 기록 있음</span> : <span className="badge ok">개봉 기록 없음</span>
 }
 
-// 시연용 제품 사진 (위키미디어 커먼즈, 배경 제거). 병 이름으로 매칭하고 없으면 일러스트를 그린다.
+// 시연용 제품 사진 (배경 제거). 병 이름으로 매칭하고 없으면 일러스트를 그린다.
 const PHOTOS = [
-  [/blue label|johnnie walker/i, '/bottles/blue.png'],
-  [/wild turkey/i, '/bottles/turkey.png'],
-  [/glenfiddich/i, '/bottles/glen.png'],
+  [/blue label|johnnie walker/i, '/bottles/johnnie-walker-blue-label.png'],
+  [/wild turkey/i, '/bottles/wild-turkey-13.png'],
+  [/glenfiddich/i, '/bottles/glenfiddich-15.png'],
 ]
 export const bottlePhoto = (bottle) => PHOTOS.find(([re]) => re.test(bottle?.name ?? ''))?.[1]
 
-/** 증류 연도·숙성 연수 문구. 숙성 연수가 없는(NAS) 블렌디드는 0으로 등록한다. */
+/** 증류 연도·숙성 연수 문구. 연산 표기가 없는(NAS) 블렌디드는 vintage·ageYears 를 0으로 등록한다. */
 export const vintageText = (b) => (b.vintage ? `${b.vintage} 증류` : '빈티지 미표기')
-export const ageText = (b) => (b.ageYears ? `${b.ageYears}년 숙성` : '숙성 연수 미표기(NAS)')
+export const ageText = (b) => (b.ageYears ? `${b.ageYears}년 숙성` : '무연산 (NAS)')
 export const bottleMetaText = (b) => (b.vintage ? `${vintageText(b)} · ${ageText(b)}` : ageText(b))
 
 export function BottleArt({ bottle, size = 64 }) {

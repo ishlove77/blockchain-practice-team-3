@@ -97,11 +97,11 @@ async function main() {
     on('2026-04-11T15:45:00Z', () => as(LEE).buy(1, { value: eth('0.11') }))
     demoTags.push({ label: '진품 · 블루라벨 LG7A3091', bottleId: 1, address: t1.address, privateKey: t1.privateKey, opened: false })
 
-    // ── 병 #2: 와일드터키 레어 브리드 — 판매·양도 후 개봉됨 (빈 병 리필 시나리오의 기준)
-    const t2 = tagWallet('WTRB-B0427')
+    // ── 병 #2: 와일드터키 13년 디스틸러스 리저브 — 판매·양도 후 개봉됨 (빈 병 리필 시나리오의 기준)
+    const t2 = tagWallet('WT13-2011-0427')
     on('2024-05-08T02:00:00Z', () => as(WT).registerBottle(bottle(2, {
-      name: 'Wild Turkey Rare Breed', distillery: '와일드터키 증류소 · 켄터키 로렌스버그', vintage: 0, ageYears: 0,
-      caskType: 'New American Oak (#4 앨리게이터 차) · 배럴 프루프', serial: 'WT-RB-B0427' }, t2)))
+      name: "Wild Turkey 13 Year Old Distiller's Reserve", distillery: '와일드터키 증류소 · 켄터키 로렌스버그', vintage: 2011, ageYears: 13,
+      caskType: 'New American Oak (#4 앨리게이터 차)', serial: 'WT13-2011-0427' }, t2)))
     on('2024-07-01T09:00:00Z', () => as(WT).list(2, eth('0.02')))
     on('2024-07-03T10:00:00Z', () => as(KIM).buy(2, { value: eth('0.02') }))
     on('2025-02-14T12:00:00Z', () => as(KIM).transfer(2, ACCOUNTS[PARK].address))
@@ -109,13 +109,13 @@ async function main() {
       const sig = await t2.signMessage(ethers.getBytes(await as(PARK).openedDigest(2)))
       return as(PARK).reportOpened(2, sig)
     })
-    demoTags.push({ label: '개봉됨 · 와일드터키 레어 브리드', bottleId: 2, address: t2.address, privateKey: t2.privateKey, opened: true })
+    demoTags.push({ label: '개봉됨 · 와일드터키 13년', bottleId: 2, address: t2.address, privateKey: t2.privateKey, opened: true })
 
-    // ── 병 #3: 글렌피딕 12년 — 창고 입출고 후 2차 시장 매물
-    const t3 = tagWallet('GF12-2012-0311')
+    // ── 병 #3: 글렌피딕 15년 솔레라 — 창고 입출고 후 2차 시장 매물
+    const t3 = tagWallet('GF15-2010-0311')
     on('2025-04-02T02:00:00Z', () => as(GF).registerBottle(bottle(3, {
-      name: 'Glenfiddich 12 Year Old', distillery: '글렌피딕 증류소 · 스페이사이드 더프타운', vintage: 2012, ageYears: 12,
-      caskType: 'American Bourbon & European Sherry Oak', serial: 'GF12-2012-0311' }, t3)))
+      name: 'Glenfiddich 15 Year Old Our Solera Fifteen', distillery: '글렌피딕 증류소 · 스페이사이드 더프타운', vintage: 2010, ageYears: 15,
+      caskType: '버번·셰리·뉴 오크 숙성 → 솔레라 배트 매링', serial: 'GF15-2010-0311' }, t3)))
     on('2025-04-20T02:00:00Z', () => as(GF).transfer(3, ACCOUNTS[LEE].address))
     on('2025-05-02T02:00:00Z', () => as(LEE).consign(3, W))
     on('2025-05-03T02:00:00Z', () => as(WH).checkIn(3, '본드 볼트 A-04'))
@@ -123,7 +123,7 @@ async function main() {
     on('2025-11-01', () => as(WH).logEnvironment(3, 129, 68, '정기 점검'))
     on('2026-11-02', () => as(WH).checkOut(3, '소유자 요청 반출'))
     on('2026-11-15', () => as(LEE).list(3, eth('0.03')))
-    demoTags.push({ label: '진품 · 글렌피딕 12년', bottleId: 3, address: t3.address, privateKey: t3.privateKey, opened: false })
+    demoTags.push({ label: '진품 · 글렌피딕 15년', bottleId: 3, address: t3.address, privateKey: t3.privateKey, opened: false })
 
     // ── 병 #4: 조니워커 블루라벨 (다른 병 번호) — 증류소 직판 중
     const t4 = tagWallet('JWB-LG8C1180')
