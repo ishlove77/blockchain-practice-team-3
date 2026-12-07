@@ -27,6 +27,7 @@ const ACCOUNTS = [
   { label: '수집가 이하은', kind: 'collector' },
   { label: '경매 바이어 박도윤', kind: 'collector' },
   { label: '글렌피딕 증류소', kind: 'distillery' },
+  { label: '짐빔 증류소', kind: 'distillery' },
 ].map((a, i) => {
   const w = ethers.HDNodeWallet.fromPhrase(MNEMONIC, undefined, `m/44'/60'/0'/0/${i}`)
   return { ...a, address: w.address, privateKey: w.privateKey }
@@ -76,7 +77,7 @@ async function main() {
     const bottle = (id, b, tag) => ({ ...b, tag: tag.address })
 
     // 실제 제품을 바탕으로 한 시연용 가상 이력이다 (거래·보관·개봉 기록은 지어낸 것).
-    const JW = HC, WT = IM, GF = 7
+    const JW = HC, WT = IM, GF = 7, JB = 8
 
     // ── 병 #1: 조니워커 블루라벨 — 보세창고 보관 중 두 번 거래, 봉인 유지 (정상 진품)
     //    블루라벨은 병마다 고유 병 번호가 인쇄돼 있어 위조품이 많은 대표 사례다.
@@ -125,13 +126,13 @@ async function main() {
     on('2026-11-15', () => as(LEE).list(3, eth('0.03')))
     demoTags.push({ label: '진품 · 글렌피딕 15년', bottleId: 3, address: t3.address, privateKey: t3.privateKey, opened: false })
 
-    // ── 병 #4: 조니워커 블루라벨 (다른 병 번호) — 증류소 직판 중
-    const t4 = tagWallet('JWB-LG8C1180')
-    on('2026-10-05T02:00:00Z', () => as(JW).registerBottle(bottle(4, {
-      name: 'Johnnie Walker Blue Label', distillery: '조니워커 (디아지오) · 스코틀랜드', vintage: 0, ageYears: 0,
-      caskType: 'Blended Scotch · 희귀 원액 블렌드', serial: 'LG8C1180JW' }, t4)))
-    on('2026-10-06T02:00:00Z', () => as(JW).list(4, eth('0.09')))
-    demoTags.push({ label: '진품 · 블루라벨 LG8C1180', bottleId: 4, address: t4.address, privateKey: t4.privateKey, opened: false })
+    // ── 병 #4: 짐빔 화이트 — 증류소 직판 중
+    const t4 = tagWallet('JB-WHITE-2026-1180')
+    on('2026-10-05T02:00:00Z', () => as(JB).registerBottle(bottle(4, {
+      name: 'Jim Beam Kentucky Straight Bourbon', distillery: '짐빔 증류소 · 켄터키 클레몬트', vintage: 0, ageYears: 0,
+      caskType: 'New Charred American Oak', serial: 'JB-L6278-1180' }, t4)))
+    on('2026-10-06T02:00:00Z', () => as(JB).list(4, eth('0.008')))
+    demoTags.push({ label: '진품 · 짐빔 화이트', bottleId: 4, address: t4.address, privateKey: t4.privateKey, opened: false })
 
     // ── 위조 태그: 병 #1(블루라벨)의 ID를 복제했지만 서명키는 다르다 (칩 복제 시도)
     const fake = tagWallet('counterfeit-of-1')

@@ -9,6 +9,7 @@ const PHOTOS = [
   [/blue label|johnnie walker/i, '/bottles/johnnie-walker-blue-label.png'],
   [/wild turkey/i, '/bottles/wild-turkey-13.png'],
   [/glenfiddich/i, '/bottles/glenfiddich-15.png'],
+  [/jim beam/i, '/bottles/jim-beam-white.png'],
 ]
 export const bottlePhoto = (bottle) => PHOTOS.find(([re]) => re.test(bottle?.name ?? ''))?.[1]
 
