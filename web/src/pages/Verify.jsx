@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadHistory, readContract, normalizeBottle, explainError, fmtDate, fmtEth, short } from '../lib/chain'
 import { listTags } from '../lib/tags'
-import { READERS, tapWith } from '../lib/nfc'
+import { READERS, tapWith, webNfcSupported, scanTag, writeBottleUrl } from '../lib/nfc'
 import { BottleArt, BottleSummary, Timeline, EnvChart } from '../components/Bottle'
 
 const ZERO = '0x0000000000000000000000000000000000000000'
@@ -174,6 +174,8 @@ export default function Verify({ nameOf, send, busy, bottles, arg, nfcLanding })
         {[['출고 이력', '누가, 언제 등록했는지'], ['보관 기록', '어디서, 어떻게 보관했는지'], ['거래 이력', '얼마에, 누구에게 거래됐는지'], ['등록 소유자', '지금 누구에게 등록되어 있는지']].map(([title, description], index) => <div className="journey-item" key={title}><span className="journey-symbol"><JourneyIcon kind={index} /></span><div><strong>{title}</strong><span>{description}</span></div></div>)}
       </section>
 
+      <NfcScanPanel bottles={bottles} onFound={doLookup} />
+
       <section className="lookup-panel" aria-labelledby="lookup-title">
         <div><h2 id="lookup-title">내 병의 이력 찾기</h2><p>병 ID를 입력하거나 아래 등록된 병을 선택하세요.</p></div>
         <form className="lookup-form" onSubmit={(event) => { event.preventDefault(); doLookup(Number(lookupId)) }}>
@@ -294,4 +296,76 @@ function NfcLookupLink({ bottleId }) {
     <div className="actions"><button type="button" onClick={copyAddress}>주소 복사</button></div>
     {copyStatus && <p className="hint" role="status">{copyStatus}</p>}
   </details>
+}
+
+function NfcScanPanel({ bottles, onFound }) {
+  const supported = webNfcSupported()
+  const [status, setStatus] = useState('idle') // idle | scanning | writing
+  const [tag, setTag] = useState(null)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [writeId, setWriteId] = useState('')
+  const abort = useRef(null)
+
+  useEffect(() => () => abort.current?.abort(), [])
+
+  async function run(kind, task) {
+    abort.current?.abort()
+    const ctrl = new AbortController()
+    abort.current = ctrl
+    setStatus(kind)
+    setError('')
+    setNotice('')
+    try {
+      await task(ctrl.signal)
+    } catch (e) {
+      if (!ctrl.signal.aborted) setError(e.message)
+    } finally {
+      if (abort.current === ctrl) { abort.current = null; setStatus('idle') }
+    }
+  }
+
+  const scan = () => run('scanning', async (signal) => {
+    const found = await scanTag({ signal })
+    setTag(found)
+    if (found.bottleId) onFound(found.bottleId)
+    else setWriteId(String(bottles[0]?.id ?? ''))
+  })
+
+  const write = () => run('writing', async (signal) => {
+    const id = Number(writeId)
+    await writeBottleUrl(id, { serial: tag?.serial, signal })
+    setTag((t) => ({ ...t, bottleId: id, source: 'url', records: [{ type: 'url', text: `${window.location.origin}/#/verify/${id}` }] }))
+    setNotice(`태그에 병 #${id} 조회 주소를 기록했습니다. 이제 아이폰으로 태그를 대도 이 병의 이력이 열립니다.`)
+    onFound(id)
+  })
+
+  const cancel = () => { abort.current?.abort(); abort.current = null; setStatus('idle') }
+
+  return <section className="lookup-panel nfc-scan-panel" aria-labelledby="nfc-scan-title">
+    <div>
+      <h2 id="nfc-scan-title">NFC 태그로 찾기</h2>
+      <p>{supported ? '버튼을 누른 뒤 휴대폰 뒷면을 병의 NFC 태그에 대세요.' : '안드로이드 크롬에서 이 페이지를 열면 태그를 바로 스캔할 수 있습니다. 아이폰은 태그에 기록된 주소로 이력 페이지가 열립니다.'}</p>
+    </div>
+    {supported && <div className="actions">
+      {status === 'idle'
+        ? <button className="primary" onClick={scan}>NFC 태그 스캔</button>
+        : <><span className="hint" role="status">{status === 'scanning' ? '태그를 기다리는 중… 휴대폰을 태그에 대세요' : '태그에 기록 중… 휴대폰을 태그에 대고 기다리세요'}</span><button onClick={cancel}>취소</button></>}
+    </div>}
+    {error && <div className="banner danger" role="alert">{error}</div>}
+    {notice && <div className="banner ok" role="status">{notice}</div>}
+    {tag && <div className="card proof">
+      <dl className="kv">
+        <dt>태그 시리얼</dt><dd><code>{tag.serial || '읽을 수 없음'}</code></dd>
+        <dt>기록된 내용</dt><dd>{tag.records.length ? tag.records.map((r, i) => <div key={i}><span className="hint">{r.type}</span> <code>{r.text}</code></div>) : '비어 있음'}</dd>
+        <dt>연결된 병</dt><dd>{tag.bottleId ? <>병 #{tag.bottleId} {tag.source === 'local' && <span className="hint">(이 기기에 저장된 연결)</span>}</> : '연결된 병이 없습니다'}</dd>
+      </dl>
+      {!tag.bottleId && bottles.length > 0 && <div className="lookup-form">
+        <div className="lookup-field"><label htmlFor="nfc-write-bottle">이 태그에 연결할 병</label>
+          <select id="nfc-write-bottle" value={writeId} onChange={(e) => setWriteId(e.target.value)}>{bottles.map((b) => <option key={b.id} value={b.id}>#{b.id} {b.name}</option>)}</select></div>
+        <button className="primary" onClick={write} disabled={status !== 'idle' || !writeId}>태그에 병 주소 기록</button>
+      </div>}
+      {tag.bottleId && <p className="hint">시리얼은 일반 태그에서 복제될 수 있어 위조 방지 증명은 아닙니다. 서명 칩을 쓰면 진품 인증까지 할 수 있습니다.</p>}
+    </div>}
+  </section>
 }

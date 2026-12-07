@@ -40,3 +40,5 @@ export async function tapWith(reader, opts = {}) {
   if (resp.challenge !== challenge) throw new Error('칩 응답의 challenge가 요청과 다릅니다 (재전송 의심)')
   return resp
 }
+
+export { webNfcSupported, scanTag, writeBottleUrl, bottleUrl } from './webnfc'
