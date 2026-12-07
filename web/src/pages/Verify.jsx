@@ -16,16 +16,6 @@ function useTags() {
   return tags
 }
 
-function JourneyIcon({ kind }) {
-  const paths = [
-    <><path d="M5 20V9l7-5 7 5v11Z" /><path d="M9 20v-6h6v6M9 10h.01M15 10h.01" /></>,
-    <><path d="M4 20V9l8-5 8 5v11H4Z" /><path d="M8 20v-8h8v8M8 15h8" /></>,
-    <><path d="M5 8h14l-4-4M19 16H5l4 4" /></>,
-    <><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6Z" /><path d="m8 12 3 3 5-6" /></>,
-  ]
-  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[kind]}</svg>
-}
-
 export default function Verify({ nameOf, send, busy, bottles, arg, nfcLanding }) {
   const tags = useTags()
   const [selected, setSelected] = useState(() => (arg?.startsWith('0x') ? arg : tags[0]?.address ?? ''))
@@ -120,7 +110,7 @@ export default function Verify({ nameOf, send, busy, bottles, arg, nfcLanding })
     <div className="page verify-page">
       {nfcLanding && (
         <section className="nfc-landing">
-          <div className="nfc-landing-icon" aria-hidden="true">📱</div>
+          <div className="nfc-landing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 8a8 8 0 0 1 0 8M10 6a12 12 0 0 1 0 12M14 4a16 16 0 0 1 0 16" /></svg></div>
           <div>
             <b>NFC 태그에서 열린 병 #{arg}</b>
             <div className="hint">출고부터 지금까지 블록체인에 기록된 이력입니다.</div>
@@ -130,70 +120,62 @@ export default function Verify({ nameOf, send, busy, bottles, arg, nfcLanding })
       )}
       {!nfcLanding && (
       <>
-      <section className="verify-hero" aria-labelledby="verify-title">
-        <div className="verify-intro">
-          <span className="eyebrow">한 병의 가치를 지키는 이력</span>
-          <h1 id="verify-title">NFC로 여는,<br />한 병의 이력.</h1>
-          <p>병에 휴대폰을 대고,<br />출고·보관·거래 이력을 확인하세요.</p>
-          <span className="state-chip registered">일반 NFC · 이력 조회</span>
-          <div className="verify-actions">
-            <button className="primary" disabled={loading || !featured} onClick={() => doLookup(featured.id)}>
-              {loading ? '이력을 불러오는 중…' : '병 이력 확인하기'}
-            </button>
-            <a className="btn ghost" href="#/market">거래 중인 위스키 보기</a>
+      <section className="bar-stage" aria-labelledby="verify-title">
+        <div className="bar-intro">
+          <h1 id="verify-title">진열장의 그 병,<br />어디서 왔는지 물어보세요.</h1>
+          <p>병목 태그에 휴대폰을 대면 출고부터 창고 보관, 거래, 개봉 여부까지 블록체인에 남은 기록이 열립니다.</p>
+          <div className="bar-actions">
+            <a className="btn primary bar-scan" href="#nfc-scan-title" onClick={(event) => { event.preventDefault(); document.getElementById('nfc-scan-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 8a8 8 0 0 1 0 8M10 6a12 12 0 0 1 0 12M14 4a16 16 0 0 1 0 16" /></svg>
+              NFC 태그 스캔
+            </a>
+            <a className="bar-alt" href="#lookup-title" onClick={(event) => { event.preventDefault(); document.getElementById('bottle-lookup-id')?.focus() }}>병 번호로 찾기</a>
           </div>
-          <span className="verify-caption">일반 NFC는 조회 주소를 엽니다. 실물 정품·개봉 감지는 지원하지 않습니다.</span>
         </div>
         {featured ? (
-          <button className="feature-passport" onClick={() => doLookup(featured.id)} disabled={loading} aria-label={`${featured.name} 이력 확인`}>
-            <div className="passport-art">
-              <span className="passport-caption">DIGITAL BOTTLE PASSPORT</span>
-              <BottleArt bottle={featured} size={242} />
-              <span className="passport-art-label">{featured.ageYears ? `${featured.vintage} · ${featured.ageYears} YEARS` : 'NO AGE STATEMENT'}</span>
-            </div>
-            <div className="passport-content">
-              <span className="eyebrow">등록된 한 병 · #{featured.id}</span>
-              <h2>{featured.name}</h2>
-              <span className="passport-distillery">{featured.distillery}</span>
-              <div className={`passport-seal ${featured.opened ? 'opened' : ''}`}>
-                <span aria-hidden="true">{featured.opened ? '!' : '✓'}</span>
-                {featured.opened ? '개봉 기록 있음' : '개봉 기록 없음'}
-              </div>
+          <div className="bar-spotlight">
+            <BottleArt bottle={featured} size={520} />
+            <button className="bar-proof" onClick={() => doLookup(featured.id)} disabled={loading} aria-label={`${featured.name} 이력 열기`}>
+              <strong>{featured.name}</strong>
+              <span className={`bar-seal ${featured.opened ? 'opened' : ''}`}>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">{featured.opened ? <path d="M8 3v6M8 12.5v.5" /> : <path d="M3 8.5l3 3 7-7" />}</svg>
+                {featured.opened ? '개봉 기록 있음' : '봉인 유지'}
+              </span>
               <dl>
-                <div><dt>출고 등록</dt><dd>{fmtDate(featured.registeredAt)}</dd></div>
+                <div><dt>병 번호</dt><dd>{featured.serial}</dd></div>
+                <div><dt>최초 등록</dt><dd>{fmtDate(featured.registeredAt)}</dd></div>
                 <div><dt>현재 소유자</dt><dd>{nameOf(featured.owner)}</dd></div>
-                <div><dt>일련번호</dt><dd>{featured.serial}</dd></div>
               </dl>
-              <span className="passport-link">이 병의 기록 열기</span>
-            </div>
-          </button>
-        ) : <div className="card feature-passport-empty"><h2>한 병의 이야기가 여기에 쌓입니다.</h2><p>등록된 병을 불러오고 있습니다. 연결 상태는 화면 상단에서 확인할 수 있습니다.</p></div>}
+              <span className="bar-proof-link">{loading ? '이력을 불러오는 중…' : '이 병의 기록 열기'}</span>
+            </button>
+          </div>
+        ) : <div className="bar-spotlight bar-spotlight-empty"><p>등록된 병을 불러오고 있습니다…</p></div>}
       </section>
 
-      <section className="verification-path" aria-label="확인할 수 있는 이력">
-        {[['출고 이력', '누가, 언제 등록했는지'], ['보관 기록', '어디서, 어떻게 보관했는지'], ['거래 이력', '얼마에, 누구에게 거래됐는지'], ['등록 소유자', '지금 누구에게 등록되어 있는지']].map(([title, description], index) => <div className="journey-item" key={title}><span className="journey-symbol"><JourneyIcon kind={index} /></span><div><strong>{title}</strong><span>{description}</span></div></div>)}
+      <section className="back-bar" aria-labelledby="registered-title">
+        <div className="back-bar-head"><h2 id="registered-title">기록이 있는 병들</h2><span className="hint">{bottles.length}병 · 병을 누르면 이력이 열립니다</span></div>
+        {bottles.length ? <ul className="rack">
+          {bottles.map((bottle) => <li key={bottle.id}>
+            <button className={`rack-bottle ${result?.bottle?.id === bottle.id ? 'selected' : ''}`} onClick={() => doLookup(bottle.id)} disabled={loading} aria-label={`${bottle.name} 이력 보기`}>
+              <span className="rack-art"><BottleArt bottle={bottle} size={200} /></span>
+              <strong>{bottle.name}</strong>
+              <span className="rack-meta">{bottleMetaText(bottle)}</span>
+              <span className={`rack-status ${bottle.opened ? 'opened' : ''}`}>{bottle.opened ? '개봉 기록 있음' : bottle.forSale ? `${fmtEth(bottle.price)}에 판매 중` : '봉인 유지'}</span>
+            </button>
+          </li>)}
+        </ul> : <p className="empty">아직 표시할 병이 없습니다. 체인에 연결되면 등록된 병이 나타납니다.</p>}
       </section>
 
-      <NfcScanPanel bottles={bottles} onFound={doLookup} />
-
-      <section className="lookup-panel" aria-labelledby="lookup-title">
-        <div><h2 id="lookup-title">내 병의 이력 찾기</h2><p>병 ID를 입력하거나 아래 등록된 병을 선택하세요.</p></div>
-        <form className="lookup-form" onSubmit={(event) => { event.preventDefault(); doLookup(Number(lookupId)) }}>
-          <div className="lookup-field"><label htmlFor="bottle-lookup-id">병 ID</label><input id="bottle-lookup-id" value={lookupId} onChange={(event) => setLookupId(event.target.value)} placeholder="예: 1" inputMode="numeric" autoComplete="off" required pattern="[1-9][0-9]*" /></div>
-          <button className="primary" disabled={loading}>이력 조회</button>
-        </form>
-      </section>
-
-      <section className="registered-section" aria-labelledby="registered-title">
-        <div className="section-heading"><div><span className="eyebrow">BOTTLE COLLECTION</span><h2 id="registered-title">등록된 병 둘러보기</h2></div><span className="hint">{bottles.length}병의 출고·보관·거래 기록</span></div>
-        <div className="registered-grid">
-          {bottles.map((bottle) => <button className={`registered-bottle ${result?.bottle?.id === bottle.id ? 'selected' : ''}`} key={bottle.id} onClick={() => doLookup(bottle.id)} disabled={loading}>
-            <div className="registered-bottle-art"><BottleArt bottle={bottle} size={98} /><span className="registered-bottle-id">#{bottle.id}</span></div>
-            <div className="registered-bottle-info"><span className={`state-chip ${bottle.opened ? 'opened' : 'registered'}`}>{bottle.opened ? '개봉 기록 있음' : '개봉 기록 없음'}</span><strong className="registered-bottle-name">{bottle.name}</strong><span className="registered-bottle-meta">{bottleMetaText(bottle)}</span><span className="registered-bottle-footer">{bottle.forSale ? `${fmtEth(bottle.price)} · 판매 중` : '출고부터 이력 확인'}</span></div>
-          </button>)}
-        </div>
-        {!bottles.length && <p className="empty">아직 표시할 병이 없습니다. 체인 연결 후 등록된 병이 나타납니다.</p>}
-      </section>
+      <div className="bar-tools">
+        <NfcScanPanel bottles={bottles} onFound={doLookup} />
+        <section className="lookup-panel" aria-labelledby="lookup-title">
+          <div><h2 id="lookup-title">병 번호로 찾기</h2><p>병 ID를 입력하면 그 병의 기록을 엽니다.</p></div>
+          <form className="lookup-form" onSubmit={(event) => { event.preventDefault(); doLookup(Number(lookupId)) }}>
+            <div className="lookup-field"><label htmlFor="bottle-lookup-id">병 ID</label><input id="bottle-lookup-id" value={lookupId} onChange={(event) => setLookupId(event.target.value)} placeholder="예: 1" inputMode="numeric" autoComplete="off" required pattern="[1-9][0-9]*" /></div>
+            <button className="primary" disabled={loading}>이력 조회</button>
+          </form>
+        </section>
+      </div>
       </>
       )}
 
