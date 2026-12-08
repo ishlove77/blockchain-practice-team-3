@@ -1,4 +1,19 @@
-import { KIND, fmtDate, fmtEth, short } from '../lib/chain'
+import { KIND, fmtDate, fmtEth, short, explorerTx } from '../lib/chain'
+
+/** 기록을 남긴 트랜잭션: 블록 탐색기가 있으면 링크, 없으면(로컬 체인) 해시만 */
+function TxLink({ hash }) {
+  if (!hash) return null
+  const url = explorerTx(hash)
+  return (
+    <div className="tl-tx">
+      {url ? (
+        <a href={url} target="_blank" rel="noreferrer">Etherscan에서 확인 <code>{short(hash)}</code> ↗</a>
+      ) : (
+        <span>트랜잭션 <code>{short(hash)}</code></span>
+      )}
+    </div>
+  )
+}
 
 export function SealBadge({ opened }) {
   return opened ? <span className="badge danger">개봉 기록 있음</span> : <span className="badge ok">개봉 기록 없음</span>
@@ -132,6 +147,7 @@ export function Timeline({ history, nameOf, collapseEnv = true }) {
                 <div className="tl-text">
                   온도 {Math.min(...temps).toFixed(1)}–{Math.max(...temps).toFixed(1)}°C · 습도 {Math.min(...hums)}–{Math.max(...hums)}% · 기록자 {nameOf(r.actor)}
                 </div>
+                <TxLink hash={last.txHash} />
               </div>
             </li>
           )
@@ -145,6 +161,7 @@ export function Timeline({ history, nameOf, collapseEnv = true }) {
                 <span className="tl-date">{fmtDate(r.timestamp, true)}</span>
               </div>
               <div className="tl-text">{describe(r, nameOf)}</div>
+              <TxLink hash={r.txHash} />
             </div>
           </li>
         )

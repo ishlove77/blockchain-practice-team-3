@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+
 /// @title WhiskyProvenance
 /// @notice 고가 위스키 한 병의 출고·보관·거래 이력을 온체인에 남긴다.
 ///         - 병에는 NFC 봉인 태그가 붙는다. 칩에는 "ID + 서명키"만 있고, 이력은 전부 여기에 쌓인다.
 ///         - 태그는 secp256k1 키쌍으로 모델링한다(태그 주소 = 칩 공개키). 태그 서명은 복제할 수 없다.
 ///         - 캡을 열면 태그가 "개봉됨" 메시지에 서명하고, 누구나 그 서명을 제출해 개봉을 기록할 수 있다.
-contract WhiskyProvenance {
+///         - 병 한 병 = ERC-721 토큰 한 개(토큰 ID = 병 ID). 표준 전송(transferFrom)으로 옮겨도 이력에 남는다.
+///         - 사진·설명 같은 큰 데이터는 IPFS에 두고, 여기에는 tokenURI(ipfs://CID)와 메타데이터 해시만 저장한다.
+contract WhiskyProvenance is ERC721 {
     // ─────────────────────────────── types ───────────────────────────────
     enum Role {
         None,
@@ -71,6 +75,9 @@ contract WhiskyProvenance {
     mapping(uint256 => Record[]) private _history;
     mapping(address => uint256) public bottleOfTag; // 태그 → 병 ID (0 = 미등록)
     mapping(address => uint256[]) private _registeredBy; // 증류소별 등록 병
+    mapping(uint256 => string) private _tokenURIs; // 병 ID → ipfs://<메타데이터 CID>
+    mapping(uint256 => bytes32) public metadataHash; // 병 ID → keccak256(메타데이터 JSON 원본 바이트)
+    bool private _selling; // buy() 중에는 _update가 '양도' 대신 '판매 확정'으로 기록되게 한다
 
     // ─────────────────────────────── events ──────────────────────────────
     event ParticipantSet(address indexed account, Role role, string name);
@@ -112,7 +119,7 @@ contract WhiskyProvenance {
         _;
     }
 
-    constructor() {
+    constructor() ERC721("Sealed Provenance Whisky", "SEAL") {
         admin = msg.sender;
     }
 
@@ -132,9 +139,11 @@ contract WhiskyProvenance {
         string caskType;
         string serial;
         address tag;
+        string metadataURI; // ipfs://<CID> (없으면 빈 문자열)
+        bytes32 metadataHash; // 메타데이터 JSON 원본의 keccak256 (웹이 받은 파일과 대조)
     }
 
-    /// @notice NFC 봉인 태그를 붙인 병을 등록한다. 등록한 증류소가 첫 소유자가 된다.
+    /// @notice NFC 봉인 태그를 붙인 병을 등록하고 NFT를 민팅한다. 등록한 증류소가 첫 소유자가 된다.
     function registerBottle(BottleInput calldata input) external returns (uint256 id) {
         if (participants[msg.sender].role != Role.Distillery) revert NotDistillery();
         if (input.tag == address(0)) revert InvalidTag();
@@ -155,6 +164,10 @@ contract WhiskyProvenance {
 
         bottleOfTag[input.tag] = id;
         _registeredBy[msg.sender].push(id);
+        _tokenURIs[id] = input.metadataURI;
+        metadataHash[id] = input.metadataHash;
+
+        _mint(msg.sender, id);
 
         emit BottleRegistered(id, msg.sender, input.tag);
         _record(id, RecordKind.Registered, address(0), 0, 0, 0, input.serial);
@@ -223,10 +236,9 @@ contract WhiskyProvenance {
 
         address seller = b.owner;
         uint256 price = b.price;
-        b.owner = msg.sender;
-        b.forSale = false;
-        b.price = 0;
-        b.pendingCustodian = address(0);
+        _selling = true;
+        _transfer(seller, msg.sender, id); // NFT 이전 → _update가 소유자·판매 상태를 맞춘다
+        _selling = false;
 
         _recordAs(id, RecordKind.Sold, seller, msg.sender, price, "");
         emit OwnershipTransferred(id, seller, msg.sender, price);
@@ -235,15 +247,26 @@ contract WhiskyProvenance {
         if (!ok) revert TransferFailed();
     }
 
+    /// @notice 무상 양도. 표준 transferFrom/safeTransferFrom과 같은 경로(_update)로 기록된다.
     function transfer(uint256 id, address to) external exists(id) onlyOwnerOf(id) {
         if (to == address(0) || to == msg.sender) revert InvalidAddress();
-        Bottle storage b = _bottles[id];
+        _transfer(msg.sender, to, id);
+    }
+
+    /// @dev 모든 NFT 이동(민팅 제외)이 여기를 지난다: 병 소유자를 맞추고, 판매·위탁 대기를 정리하고, 이력을 남긴다.
+    ///      창고에 보관 중인 병은 그대로 창고에 둔 채 소유권만 넘어간다.
+    function _update(address to, uint256 tokenId, address auth) internal override returns (address from) {
+        from = super._update(to, tokenId, auth);
+        if (from == address(0) || to == address(0)) return from; // 민팅(등록 기록은 registerBottle이 남김), 소각 없음
+        Bottle storage b = _bottles[tokenId];
         b.owner = to;
         b.forSale = false;
         b.price = 0;
         b.pendingCustodian = address(0);
-        _record(id, RecordKind.Transferred, to, 0, 0, 0, "");
-        emit OwnershipTransferred(id, msg.sender, to, 0);
+        if (!_selling) {
+            _record(tokenId, RecordKind.Transferred, to, 0, 0, 0, "");
+            emit OwnershipTransferred(tokenId, from, to, 0);
+        }
     }
 
     // ─────────────────────────────── 4. 봉인 ─────────────────────────────
@@ -265,6 +288,12 @@ contract WhiskyProvenance {
     }
 
     // ─────────────────────────────── views ───────────────────────────────
+    /// @notice ERC-721 메타데이터: ipfs://<CID>. 받은 JSON은 metadataHash와 대조해 위·변조를 확인한다.
+    function tokenURI(uint256 id) public view override returns (string memory) {
+        _requireOwned(id);
+        return _tokenURIs[id];
+    }
+
     function getBottle(uint256 id) external view exists(id) returns (Bottle memory) {
         return _bottles[id];
     }

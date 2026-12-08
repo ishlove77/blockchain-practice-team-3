@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ethers } from 'ethers'
+import { metadataPublisher } from './metadata.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const RPC = process.env.RPC_URL ?? 'http://127.0.0.1:8545'
@@ -74,7 +75,12 @@ async function main() {
     const eth = ethers.parseEther
     const steps = [] // [날짜, () => tx] — 시간순으로 정렬해 실행 (블록 타임스탬프는 역행 불가)
     const on = (d, fn) => steps.push([d.length === 10 ? `${d}T03:00:00Z` : d, fn])
-    const bottle = (id, b, tag) => ({ ...b, tag: tag.address })
+    // 메타데이터(JSON)는 로컬에선 웹 서버 경로, 해시는 컨트랙트에 저장 → 웹이 대조
+    const meta = metadataPublisher('local')
+    const bottle = async (id, { image, ...b }, tag) => {
+      const { uri, hash } = await meta.publish(id, { ...b, image })
+      return { ...b, tag: tag.address, metadataURI: uri, metadataHash: hash }
+    }
 
     // 실제 제품을 바탕으로 한 시연용 가상 이력이다 (거래·보관·개봉 기록은 지어낸 것).
     const JW = HC, WT = IM, GF = 7, JB = 8
@@ -82,9 +88,9 @@ async function main() {
     // ── 병 #1: 조니워커 블루라벨 — 보세창고 보관 중 두 번 거래, 봉인 유지 (정상 진품)
     //    블루라벨은 병마다 고유 병 번호가 인쇄돼 있어 위조품이 많은 대표 사례다.
     const t1 = tagWallet('JWB-LG7A3091')
-    on('2024-03-14T02:00:00Z', () => as(JW).registerBottle(bottle(1, {
+    on('2024-03-14T02:00:00Z', async () => as(JW).registerBottle(await bottle(1, {
       name: 'Johnnie Walker Blue Label', distillery: '조니워커 (디아지오) · 스코틀랜드', vintage: 0, ageYears: 0,
-      caskType: 'Blended Scotch · 희귀 원액 블렌드', serial: 'LG7A3091JW' }, t1)))
+      caskType: 'Blended Scotch · 희귀 원액 블렌드', serial: 'LG7A3091JW', image: '/bottles/johnnie-walker-blue-label.png' }, t1)))
     on('2024-03-20T08:00:00Z', () => as(JW).consign(1, W))
     on('2024-03-22T05:30:00Z', () => as(WH).checkIn(1, '본드 볼트 B-12 (온습도 제어 구역)'))
     for (const [d, t, h] of [
@@ -100,9 +106,9 @@ async function main() {
 
     // ── 병 #2: 와일드터키 13년 디스틸러스 리저브 — 판매·양도 후 개봉됨 (빈 병 리필 시나리오의 기준)
     const t2 = tagWallet('WT13-2011-0427')
-    on('2024-05-08T02:00:00Z', () => as(WT).registerBottle(bottle(2, {
+    on('2024-05-08T02:00:00Z', async () => as(WT).registerBottle(await bottle(2, {
       name: "Wild Turkey 13 Year Old Distiller's Reserve", distillery: '와일드터키 증류소 · 켄터키 로렌스버그', vintage: 2011, ageYears: 13,
-      caskType: 'New American Oak (#4 앨리게이터 차)', serial: 'WT13-2011-0427' }, t2)))
+      caskType: 'New American Oak (#4 앨리게이터 차)', serial: 'WT13-2011-0427', image: '/bottles/wild-turkey-13.png' }, t2)))
     on('2024-07-01T09:00:00Z', () => as(WT).list(2, eth('0.02')))
     on('2024-07-03T10:00:00Z', () => as(KIM).buy(2, { value: eth('0.02') }))
     on('2025-02-14T12:00:00Z', () => as(KIM).transfer(2, ACCOUNTS[PARK].address))
@@ -114,9 +120,9 @@ async function main() {
 
     // ── 병 #3: 글렌피딕 15년 솔레라 — 창고 입출고 후 2차 시장 매물
     const t3 = tagWallet('GF15-2010-0311')
-    on('2025-04-02T02:00:00Z', () => as(GF).registerBottle(bottle(3, {
+    on('2025-04-02T02:00:00Z', async () => as(GF).registerBottle(await bottle(3, {
       name: 'Glenfiddich 15 Year Old Our Solera Fifteen', distillery: '글렌피딕 증류소 · 스페이사이드 더프타운', vintage: 2010, ageYears: 15,
-      caskType: '버번·셰리·뉴 오크 숙성 → 솔레라 배트 매링', serial: 'GF15-2010-0311' }, t3)))
+      caskType: '버번·셰리·뉴 오크 숙성 → 솔레라 배트 매링', serial: 'GF15-2010-0311', image: '/bottles/glenfiddich-15.png' }, t3)))
     on('2025-04-20T02:00:00Z', () => as(GF).transfer(3, ACCOUNTS[LEE].address))
     on('2025-05-02T02:00:00Z', () => as(LEE).consign(3, W))
     on('2025-05-03T02:00:00Z', () => as(WH).checkIn(3, '본드 볼트 A-04'))
@@ -128,9 +134,9 @@ async function main() {
 
     // ── 병 #4: 짐빔 화이트 — 증류소 직판 중
     const t4 = tagWallet('JB-WHITE-2026-1180')
-    on('2026-10-05T02:00:00Z', () => as(JB).registerBottle(bottle(4, {
+    on('2026-10-05T02:00:00Z', async () => as(JB).registerBottle(await bottle(4, {
       name: 'Jim Beam Kentucky Straight Bourbon', distillery: '짐빔 증류소 · 켄터키 클레몬트', vintage: 0, ageYears: 0,
-      caskType: 'New Charred American Oak', serial: 'JB-L6278-1180' }, t4)))
+      caskType: 'New Charred American Oak', serial: 'JB-L6278-1180', image: '/bottles/jim-beam-white.png' }, t4)))
     on('2026-10-06T02:00:00Z', () => as(JB).list(4, eth('0.008')))
     demoTags.push({ label: '진품 · 짐빔 화이트', bottleId: 4, address: t4.address, privateKey: t4.privateKey, opened: false })
 

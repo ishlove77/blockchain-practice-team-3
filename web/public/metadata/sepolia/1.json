@@ -1,0 +1,28 @@
+{
+  "name": "Johnnie Walker Blue Label",
+  "description": "조니워커 (디아지오) · 스코틀랜드 · 일련번호 LG7A3091JW. NFC 봉인 태그로 진품을 확인하고 출고·보관·거래 이력은 이더리움에 기록됩니다.",
+  "image": "ipfs://bafkreiaaxmpsf6ijnvcpfsnbojovghgx4xj6y7cmpp7jo54cguy6oxiiim",
+  "external_url": "https://whisky-provenance-ten.vercel.app/#/verify/1",
+  "attributes": [
+    {
+      "trait_type": "증류소",
+      "value": "조니워커 (디아지오) · 스코틀랜드"
+    },
+    {
+      "trait_type": "증류 연도",
+      "value": "미표기"
+    },
+    {
+      "trait_type": "숙성 연수",
+      "value": "NAS"
+    },
+    {
+      "trait_type": "캐스크",
+      "value": "Blended Scotch · 희귀 원액 블렌드"
+    },
+    {
+      "trait_type": "일련번호",
+      "value": "LG7A3091JW"
+    }
+  ]
+}

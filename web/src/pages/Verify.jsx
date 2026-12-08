@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { loadHistory, readContract, normalizeBottle, explainError, fmtDate, fmtEth, short } from '../lib/chain'
+import { loadHistory, loadMetadata, ipfsToHttp, explorerAddr, readContract, normalizeBottle, explainError, fmtDate, fmtEth, short } from '../lib/chain'
 import { listTags } from '../lib/tags'
 import { READERS, tapWith, webNfcSupported, scanTag, writeBottleUrl } from '../lib/nfc'
 import { BottleArt, BottleSummary, Timeline, EnvChart, bottleMetaText } from '../components/Bottle'
@@ -239,6 +239,7 @@ function Result({ result, nameOf, onSubmitOpened, busy }) {
         <div className="result-aside">
           <section className="card result-panel" aria-labelledby="storage-title"><span className="eyebrow">STORAGE</span><h3 id="storage-title">어떻게 보관되었나요?</h3><p className="storage-location">{bottle.custodian !== ZERO ? nameOf(bottle.custodian) : '현재 지정된 보관창고 없음'}</p>{latestEnvironment ? <><div className="environment-reading"><div><strong>{latestEnvironment.temperature.toFixed(1)}<small>°C</small></strong><span>최근 기록 온도</span></div><div><strong>{latestEnvironment.humidity}<small>%</small></strong><span>최근 기록 습도</span></div></div><p className="hint">{fmtDate(latestEnvironment.timestamp)} · {nameOf(latestEnvironment.actor)} 입력</p>{environment.length >= 2 ? <EnvChart history={history} /> : <p className="empty">환경 기록이 2건 이상 쌓이면 변화 추이를 볼 수 있습니다.</p>}<p className="hint">창고가 입력한 기록이며 실시간 센서 측정값은 아닙니다.</p></> : <p className="empty">아직 등록된 온도·습도 기록이 없습니다.</p>}</section>
           <section className="card result-purchase" aria-labelledby="purchase-next-title"><span className="eyebrow">NEXT STEP</span><h3 id="purchase-next-title">이력을 확인했다면</h3><p>{bottle.forSale ? '판매 조건과 현재 소유자를 확인한 뒤 구매할 수 있습니다.' : '이 병의 현재 소유자와 거래 상태를 거래 화면에서 확인하세요.'}</p>{bottle.forSale && <div className="result-price">{fmtEth(bottle.price)}</div>}<a className="btn primary" href={`#/market/${bottle.id}`}>{bottle.forSale ? '판매 조건 확인하기' : '거래 상태 보기'}</a></section>
+          <NftPanel key={`nft-${bottle.id}-${bottle.owner}`} bottleId={bottle.id} nameOf={nameOf} />
           <NfcLookupLink key={bottle.id} bottleId={bottle.id} />
         </div>
       </div>
@@ -349,5 +350,37 @@ function NfcScanPanel({ bottles, onFound }) {
       </div>}
       {tag.bottleId && <p className="hint">시리얼은 일반 태그에서 복제될 수 있어 위조 방지 증명은 아닙니다. 서명 칩을 쓰면 진품 인증까지 할 수 있습니다.</p>}
     </div>}
+  </section>
+}
+
+/** ERC-721 토큰 정보 + IPFS 메타데이터 무결성 (온체인 해시 대조) */
+function NftPanel({ bottleId, nameOf }) {
+  const [meta, setMeta] = useState(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let alive = true
+    loadMetadata(bottleId).then((m) => alive && setMeta(m)).catch(() => alive && setFailed(true))
+    return () => { alive = false }
+  }, [bottleId])
+
+  const contractUrl = meta && explorerAddr(meta.contract)
+  const tokenUrl = contractUrl && contractUrl.replace('/address/', '/nft/') + `/${bottleId}`
+  return <section className="card result-panel nft-panel" aria-labelledby="nft-title">
+    <h3 id="nft-title">디지털 보증서 (NFT)</h3>
+    {failed && <p className="empty">NFT 정보를 불러오지 못했습니다.</p>}
+    {!meta && !failed && <p className="hint">불러오는 중…</p>}
+    {meta && <>
+      <dl className="kv nft-kv">
+        <dt>표준</dt><dd>ERC-721 · 토큰 #{bottleId}</dd>
+        <dt>보유자</dt><dd>{nameOf(meta.owner)}</dd>
+        <dt>메타데이터</dt><dd>{meta.uri ? <a href={ipfsToHttp(meta.uri)} target="_blank" rel="noreferrer"><code>{meta.cid ? `ipfs://${meta.cid.slice(0, 10)}…` : meta.uri}</code> ↗</a> : '없음'}</dd>
+      </dl>
+      {meta.uri && (meta.error
+        ? <p className="badge muted">{meta.error}</p>
+        : meta.verified
+          ? <p className="integrity ok">✓ 무결성 확인 — 받은 메타데이터가 온체인 해시와 일치{meta.via === 'mirror' ? ' (IPFS 응답 지연으로 사본 사용)' : ''}</p>
+          : <p className="integrity bad">✗ 메타데이터가 온체인 해시와 다릅니다 (위·변조 의심)</p>)}
+      {tokenUrl && <p className="hint"><a href={tokenUrl} target="_blank" rel="noreferrer">Etherscan에서 NFT 보기 ↗</a></p>}
+    </>}
   </section>
 }

@@ -1,3 +1,4 @@
+import { ethers } from 'ethers'
 import { useState } from 'react'
 import { iface, short, IS_DEMO_ACCOUNTS } from '../lib/chain'
 import { addTag, newChip } from '../lib/tags'
@@ -48,6 +49,9 @@ export default function Distillery({ account, me, bottles, nameOf, send, busy })
         caskType: form.caskType,
         serial: form.serial,
         tag: chip.address,
+        // 화면에서 새로 출고하는 병은 IPFS 메타데이터 없이 등록한다 (업로드 키는 배포 스크립트에만 있음)
+        metadataURI: '',
+        metadataHash: ethers.ZeroHash,
       }),
     )
     if (!receipt) return

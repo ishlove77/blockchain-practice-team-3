@@ -12,3 +12,6 @@ web/src/deployment.json
 .env
 .demo-wallets.*.json
 .vercel
+
+# 로컬 배포마다 새로 생성되는 메타데이터 (Sepolia 사본은 커밋)
+web/public/metadata/local/

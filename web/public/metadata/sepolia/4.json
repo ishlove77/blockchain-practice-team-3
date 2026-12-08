@@ -1,0 +1,28 @@
+{
+  "name": "Jim Beam Kentucky Straight Bourbon",
+  "description": "짐빔 증류소 · 켄터키 클레몬트 · 일련번호 JB-L6278-1180. NFC 봉인 태그로 진품을 확인하고 출고·보관·거래 이력은 이더리움에 기록됩니다.",
+  "image": "ipfs://bafkreiczsn7pm2sjmouvui4jx42jfnhetblmft2ued2dyoifaygoucnxle",
+  "external_url": "https://whisky-provenance-ten.vercel.app/#/verify/4",
+  "attributes": [
+    {
+      "trait_type": "증류소",
+      "value": "짐빔 증류소 · 켄터키 클레몬트"
+    },
+    {
+      "trait_type": "증류 연도",
+      "value": "미표기"
+    },
+    {
+      "trait_type": "숙성 연수",
+      "value": "NAS"
+    },
+    {
+      "trait_type": "캐스크",
+      "value": "New Charred American Oak"
+    },
+    {
+      "trait_type": "일련번호",
+      "value": "JB-L6278-1180"
+    }
+  ]
+}

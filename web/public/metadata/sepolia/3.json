@@ -1,0 +1,28 @@
+{
+  "name": "Glenfiddich 15 Year Old Our Solera Fifteen",
+  "description": "글렌피딕 증류소 · 스페이사이드 더프타운 · 일련번호 GF15-2010-0311. NFC 봉인 태그로 진품을 확인하고 출고·보관·거래 이력은 이더리움에 기록됩니다.",
+  "image": "ipfs://bafkreib3bvgnlejp374rk2oumi2ddgdphgf3qfsajsx3ac534spc5dlx4u",
+  "external_url": "https://whisky-provenance-ten.vercel.app/#/verify/3",
+  "attributes": [
+    {
+      "trait_type": "증류소",
+      "value": "글렌피딕 증류소 · 스페이사이드 더프타운"
+    },
+    {
+      "trait_type": "증류 연도",
+      "value": 2010
+    },
+    {
+      "trait_type": "숙성 연수",
+      "value": 15
+    },
+    {
+      "trait_type": "캐스크",
+      "value": "버번·셰리·뉴 오크 숙성 → 솔레라 배트 매링"
+    },
+    {
+      "trait_type": "일련번호",
+      "value": "GF15-2010-0311"
+    }
+  ]
+}

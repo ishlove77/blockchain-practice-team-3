@@ -1,0 +1,28 @@
+{
+  "name": "Wild Turkey 13 Year Old Distiller's Reserve",
+  "description": "와일드터키 증류소 · 켄터키 로렌스버그 · 일련번호 WT13-2011-0427. NFC 봉인 태그로 진품을 확인하고 출고·보관·거래 이력은 이더리움에 기록됩니다.",
+  "image": "ipfs://bafkreihxjdxrwgdfbo5maojcepe726zbohptopjpas5rwrovt3yvdjfdxu",
+  "external_url": "https://whisky-provenance-ten.vercel.app/#/verify/2",
+  "attributes": [
+    {
+      "trait_type": "증류소",
+      "value": "와일드터키 증류소 · 켄터키 로렌스버그"
+    },
+    {
+      "trait_type": "증류 연도",
+      "value": 2011
+    },
+    {
+      "trait_type": "숙성 연수",
+      "value": 13
+    },
+    {
+      "trait_type": "캐스크",
+      "value": "New American Oak (#4 앨리게이터 차)"
+    },
+    {
+      "trait_type": "일련번호",
+      "value": "WT13-2011-0427"
+    }
+  ]
+}

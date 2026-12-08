@@ -35,7 +35,7 @@ export const iface = new ethers.Interface(deployment.abi)
 export const ROLE = { 0: '일반', 1: '증류소', 2: '보관창고' }
 
 export const KIND = [
-  { key: 'Registered', label: '증류소 출고', icon: '🏭', tone: 'brand' },
+  { key: 'Registered', label: '증류소 출고 · NFT 발행', icon: '🏭', tone: 'brand' },
   { key: 'Consigned', label: '보관 위탁', icon: '📦', tone: 'muted' },
   { key: 'CheckIn', label: '창고 입고', icon: '⬇️', tone: 'store' },
   { key: 'Environment', label: '보관 환경 기록', icon: '🌡️', tone: 'muted' },
@@ -142,7 +142,7 @@ export async function loadAll() {
   if (!IS_DEMO_ACCOUNTS) {
     // 공개 네트워크: 역할 지정 이벤트로 참여자 목록을 만든다
     try {
-      const logs = await readContract.queryFilter(readContract.filters.ParticipantSet(), deployment.deployBlock ?? 0)
+      const logs = await queryLogs(readContract.filters.ParticipantSet())
       for (const l of logs) addrs.add(l.args.account.toLowerCase())
     } catch {
       /* 일부 RPC는 범위 조회를 제한 — directory 로 대체 */
@@ -158,8 +158,32 @@ export async function loadAll() {
   return { bottles, participants, admin }
 }
 
+// 공개 RPC는 한 번에 조회할 수 있는 블록 범위를 제한한다 (publicnode: 50,000). 나눠서 동시에 조회한다.
+const LOG_RANGE = 45_000
+
+/** 배포 블록부터 최신 블록까지 이벤트 로그를 구간별로 나눠 조회 */
+export async function queryLogs(filter) {
+  const from = deployment.deployBlock ?? 0
+  const latest = await provider.getBlockNumber()
+  const ranges = []
+  for (let start = from; start <= latest; start += LOG_RANGE) ranges.push([start, Math.min(start + LOG_RANGE - 1, latest)])
+  const parts = await Promise.all(ranges.map(([a, b]) => readContract.queryFilter(filter, a, b)))
+  return parts.flat()
+}
+
+/** 병의 이력 index → 그 기록을 남긴 트랜잭션 해시 (RecordAdded 이벤트) */
+async function recordTxHashes(id) {
+  try {
+    const logs = await queryLogs(readContract.filters.RecordAdded(id))
+    return Object.fromEntries(logs.map((l) => [Number(l.args.index), l.transactionHash]))
+  } catch {
+    return {} // 로그 조회 실패 시 이력은 그대로 보여주고 해시 링크만 생략
+  }
+}
+
 export async function loadHistory(id) {
-  return (await readContract.getHistory(id)).map(normalizeRecord)
+  const [records, hashes] = await Promise.all([readContract.getHistory(id), recordTxHashes(id)])
+  return records.map((r, i) => ({ ...normalizeRecord(r), txHash: hashes[i] ?? null }))
 }
 
 const ERROR_KO = {
@@ -195,4 +219,45 @@ export function explainError(e) {
   if (e?.code === 'INSUFFICIENT_FUNDS') return '잔액이 부족합니다.'
   if (e?.code === 'ECONNREFUSED' || /fetch|network/i.test(e?.message ?? '')) return '체인(anvil)에 연결할 수 없습니다.'
   return e?.shortMessage ?? e?.message ?? String(e)
+}
+
+// ── ERC-721 메타데이터 (IPFS) ──
+// 공개 게이트웨이를 차례로 시도하고, 모두 실패하면 웹 서버의 사본(deployment.metadataMirror)을 쓴다.
+// 어느 경로로 받든 원본 바이트의 keccak256을 컨트랙트의 metadataHash와 대조하므로 사본도 안전하다.
+const IPFS_GATEWAYS = ['https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/']
+const ZERO_HASH = '0x' + '0'.repeat(64)
+
+export const ipfsToHttp = (uri, gateway = IPFS_GATEWAYS[0]) =>
+  uri?.startsWith('ipfs://') ? gateway + uri.slice('ipfs://'.length) : uri
+
+async function fetchBytes(url, ms = 5000) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(ms) })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return new Uint8Array(await res.arrayBuffer())
+}
+
+/** 병 NFT의 tokenURI·메타데이터를 받아 온체인 해시와 대조한다. 메타데이터가 없으면 { uri: '' } */
+export async function loadMetadata(id) {
+  const [uri, hash, owner] = await Promise.all([readContract.tokenURI(id), readContract.metadataHash(id), readContract.ownerOf(id)])
+  const base = { uri, hash, owner, contract: deployment.address }
+  if (!uri) return base
+  const cid = uri.startsWith('ipfs://') ? uri.slice('ipfs://'.length) : null
+  // 게이트웨이를 동시에 요청하고, 사본은 4초 뒤부터 경쟁에 넣는다 → 가장 먼저 받은 것을 해시로 검증
+  const sources = cid
+    ? [...IPFS_GATEWAYS.map((g) => ({ url: g + cid, via: 'ipfs', delay: 0 })),
+       ...(deployment.metadataMirror?.[cid] ? [{ url: deployment.metadataMirror[cid], via: 'mirror', delay: 4000 }] : [])]
+    : [{ url: uri, via: 'server', delay: 0 }]
+  const attempt = async (s) => {
+    if (s.delay) await new Promise((r) => setTimeout(r, s.delay))
+    const bytes = await fetchBytes(s.url, 12000)
+    const json = JSON.parse(new TextDecoder().decode(bytes))
+    const verified = hash !== ZERO_HASH && ethers.keccak256(bytes) === hash
+    return { ...base, cid, json, verified, via: s.via, fetchedFrom: s.url }
+  }
+  try {
+    return await Promise.any(sources.map(attempt))
+  } catch {
+    /* 모든 경로 실패 */
+  }
+  return { ...base, cid, error: '메타데이터를 받아오지 못했습니다.' }
 }

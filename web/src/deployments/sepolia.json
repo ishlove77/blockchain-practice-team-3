@@ -4,8 +4,8 @@
   "chainId": 11155111,
   "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
   "explorer": "https://sepolia.etherscan.io",
-  "address": "0xC226e7A46Fd806F457A93f039F32Dbf938cCc814",
-  "deployBlock": 12293410,
+  "address": "0xF8DC6c3F6eAE02C8A962B22adCc0733b301D6d6d",
+  "deployBlock": 12293957,
   "abi": [
     {
       "type": "constructor",
@@ -21,6 +21,43 @@
           "name": "",
           "type": "address",
           "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "approve",
+      "inputs": [
+        {
+          "name": "to",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "balanceOf",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
       "stateMutability": "view"
@@ -142,6 +179,25 @@
       ],
       "outputs": [],
       "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "getApproved",
+      "inputs": [
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -326,6 +382,30 @@
     },
     {
       "type": "function",
+      "name": "isApprovedForAll",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "operator",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "list",
       "inputs": [
         {
@@ -372,6 +452,38 @@
     },
     {
       "type": "function",
+      "name": "metadataHash",
+      "inputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "name",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "string",
+          "internalType": "string"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "openedDigest",
       "inputs": [
         {
@@ -385,6 +497,25 @@
           "name": "",
           "type": "bytes32",
           "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "ownerOf",
+      "inputs": [
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
         }
       ],
       "stateMutability": "view"
@@ -456,6 +587,16 @@
               "name": "tag",
               "type": "address",
               "internalType": "address"
+            },
+            {
+              "name": "metadataURI",
+              "type": "string",
+              "internalType": "string"
+            },
+            {
+              "name": "metadataHash",
+              "type": "bytes32",
+              "internalType": "bytes32"
             }
           ]
         }
@@ -489,6 +630,75 @@
     },
     {
       "type": "function",
+      "name": "safeTransferFrom",
+      "inputs": [
+        {
+          "name": "from",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "safeTransferFrom",
+      "inputs": [
+        {
+          "name": "from",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "data",
+          "type": "bytes",
+          "internalType": "bytes"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "setApprovalForAll",
+      "inputs": [
+        {
+          "name": "operator",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "approved",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
       "name": "setParticipant",
       "inputs": [
         {
@@ -512,6 +722,57 @@
     },
     {
       "type": "function",
+      "name": "supportsInterface",
+      "inputs": [
+        {
+          "name": "interfaceId",
+          "type": "bytes4",
+          "internalType": "bytes4"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "symbol",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "string",
+          "internalType": "string"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "tokenURI",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "string",
+          "internalType": "string"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "transfer",
       "inputs": [
         {
@@ -523,6 +784,29 @@
           "name": "to",
           "type": "address",
           "internalType": "address"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "transferFrom",
+      "inputs": [
+        {
+          "name": "from",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
       "outputs": [],
@@ -569,6 +853,56 @@
         }
       ],
       "stateMutability": "view"
+    },
+    {
+      "type": "event",
+      "name": "Approval",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "approved",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "indexed": true,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "ApprovalForAll",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "operator",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "approved",
+          "type": "bool",
+          "indexed": false,
+          "internalType": "bool"
+        }
+      ],
+      "anonymous": false
     },
     {
       "type": "event",
@@ -683,6 +1017,31 @@
       "anonymous": false
     },
     {
+      "type": "event",
+      "name": "Transfer",
+      "inputs": [
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "indexed": true,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
       "type": "error",
       "name": "AlreadyOpened",
       "inputs": []
@@ -691,6 +1050,109 @@
       "type": "error",
       "name": "BadSignature",
       "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "ERC721IncorrectOwner",
+      "inputs": [
+        {
+          "name": "sender",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "owner",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "ERC721InsufficientApproval",
+      "inputs": [
+        {
+          "name": "operator",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "ERC721InvalidApprover",
+      "inputs": [
+        {
+          "name": "approver",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "ERC721InvalidOperator",
+      "inputs": [
+        {
+          "name": "operator",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "ERC721InvalidOwner",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "ERC721InvalidReceiver",
+      "inputs": [
+        {
+          "name": "receiver",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "ERC721InvalidSender",
+      "inputs": [
+        {
+          "name": "sender",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "ERC721NonexistentToken",
+      "inputs": [
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ]
     },
     {
       "type": "error",
@@ -765,19 +1227,19 @@
   ],
   "directory": [
     {
-      "address": "0x0c83B63Ed5E6Cc67fd255719EB1d8d3c36726BFE",
+      "address": "0xDbC1499422D0102aeed85CF6CEFF0e353f6C609D",
       "label": "증류소 출고 계정 (데모)"
     },
     {
-      "address": "0xf555Da49c6fADaD9bdf2Fb102461a451689CcBf4",
+      "address": "0x4aE38855571f2bC59381b4dDc0fFc92A6b4aEed7",
       "label": "에든버러 보세창고"
     },
     {
-      "address": "0xb4Eb40D226aA9F73077583483594f4ecf119D102",
+      "address": "0x47141B835F2901796356F3f602a125667BacE517",
       "label": "수집가 김서준"
     },
     {
-      "address": "0xceF13c5DbF48FBC5f7720D07c6EceEACaf537075",
+      "address": "0x329F451615C1D2495D50FC7170a56C9C6C194922",
       "label": "수집가 이하은"
     }
   ],
@@ -785,39 +1247,45 @@
     {
       "label": "진품 · 블루라벨 LG7A3091",
       "bottleId": 1,
-      "address": "0xEA702AA78F57Bc85BEE0052AD11D9F3802ac24f6",
-      "privateKey": "0x06db3c5b736b9e1a53f821a2d1ae4e2d5250f4b52fb2bf8c929ea29968f3444d",
+      "address": "0x140214e3ED26E995b8aCC705a626beBBbceEB4FE",
+      "privateKey": "0xb294c805fbe458d36143c318ee9b48d573a4d074096ff4c57e1cab8240d63e8f",
       "opened": false
     },
     {
       "label": "개봉됨 · 와일드터키 13년",
       "bottleId": 2,
-      "address": "0x133B2B0566DfaA116cb3f6A1b41b4bed70b39a4A",
-      "privateKey": "0x35ae54fe7551e82628a1c6e0b8a5e6229cfc65972ba64cf416b45cb51e73e75c",
+      "address": "0xAD268a1aA817285A4E40A49383bE0339Cf05ac44",
+      "privateKey": "0x1b053effa148c092d1ebf6e17e3fa380d60d059ec5ee567735512807d17d6fda",
       "opened": true
     },
     {
       "label": "진품 · 글렌피딕 15년",
       "bottleId": 3,
-      "address": "0xe722EB67fe27058dc550685d5561c2918fdfbffD",
-      "privateKey": "0x42cc596af57fe7ba481cccb84ffb93b9613f0c9db0155a2117f482e1fbbbd91c",
+      "address": "0x9e1A5b0a9dc2cdeef17819e9667b46AC816a6E30",
+      "privateKey": "0xe57a6d4bed8e08cb6713dfa28bd8ccc1c015762610c691277f8216b90555217d",
       "opened": false
     },
     {
       "label": "진품 · 짐빔 화이트",
       "bottleId": 4,
-      "address": "0x2B232E93949C0223Cf80cF04c0BdFbE1Ea1d32FA",
-      "privateKey": "0x2a7474eaebf4346cc1d1cee76df14d0fcac26451e586f8cafb285cfeba43b682",
+      "address": "0x34ee2EafC210aB56ced7E68967e6c600d8fEDcA3",
+      "privateKey": "0x84501bf89a1c2082d52607f5b0d27f670ff7c1faedc8b0593d34d392e623955e",
       "opened": false
     },
     {
       "label": "위조 · 블루라벨 #1 복제 태그",
       "bottleId": 1,
-      "address": "0x98Df7C5025b4e373D935C3fbd1dEaa780e5D8F1d",
-      "privateKey": "0x99a600667e2529e0642d87b592a861794ce09477f2d44314804a49811d544083",
+      "address": "0x993548700de862eE9eB13A8C5b12506DEDB57111",
+      "privateKey": "0xd40c13e2a0981d149921f1673629810a28cb69a6a134621567e971897633f3f2",
       "opened": false,
       "counterfeit": true
     }
   ],
-  "deployedAt": "2026-12-08T05:32:09.798Z"
+  "metadataMirror": {
+    "bafkreib4rzrj74vatqoqbbn6q6iqsyobtw77xmvsikjpiita7ig7vpljdy": "/metadata/sepolia/1.json",
+    "bafkreigfeme272hk25m3ys6icbfj4u2gghh63ybtoawuvoxh3jenoro7e4": "/metadata/sepolia/2.json",
+    "bafkreibg3n67cjmmnfj4kas3blp7gic4gm4joouifuwc34nq3t36f3cukq": "/metadata/sepolia/3.json",
+    "bafkreig6iwcntyqy2s7oa3qtzreycdd3ctrljejvsjqbjvjtvkhacxnikm": "/metadata/sepolia/4.json"
+  },
+  "deployedAt": "2026-12-08T07:27:15.622Z"
 }

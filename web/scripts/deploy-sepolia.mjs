@@ -5,12 +5,14 @@
 // 준비: 저장소 루트의 .env 에
 //   PRIVATE_KEY=0x...            (배포 + 관리자 + 증류소가 될 지갑, Sepolia ETH 필요)
 //   SEPOLIA_RPC_URL=...          (선택, 기본 publicnode)
+//   PINATA_JWT=...               (선택, 있으면 병 사진·메타데이터를 IPFS에 업로드 → tokenURI = ipfs://CID)
 // 실행:  cd web && npm run deploy:sepolia          # 배포 + 데모 데이터
 //        cd web && npm run deploy:sepolia -- --no-seed
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ethers } from 'ethers'
+import { metadataPublisher } from './metadata.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../..')
@@ -62,6 +64,7 @@ async function main() {
   const DIST = '증류소 출고 계정 (데모)'
   const directory = [{ address: me, label: DIST }]
   const demoTags = []
+  let metadataMirror = {}
 
   await step('배포 지갑을 증류소로 등록', () => admin.setParticipant(me, 1, DIST))
 
@@ -97,13 +100,19 @@ async function main() {
     const K = at(new ethers.NonceManager(kim))
     const L = at(new ethers.NonceManager(lee))
     const tag = () => ethers.Wallet.createRandom()
-    const reg = (b, t) => admin.registerBottle({ ...b, tag: t.address })
+    const meta = metadataPublisher('sepolia')
+    metadataMirror = meta.mirror
+    // 메타데이터(사진·설명)는 IPFS, 체인에는 tokenURI + 해시만. 등록 = NFT 민팅
+    const reg = async (id, { image, ...b }, t) => {
+      const { uri, hash } = await meta.publish(id, { ...b, image })
+      return admin.registerBottle({ ...b, tag: t.address, metadataURI: uri, metadataHash: hash })
+    }
 
     // 실제 제품을 바탕으로 한 시연용 가상 이력 (거래·보관·개봉 기록은 지어낸 것). 로컬 deploy.mjs 와 같은 병 구성.
     console.log('▶ 병 #1 조니워커 블루라벨 — 창고 보관 중 두 번 거래, 봉인 유지')
     const t1 = tag()
-    await step('출고', () => reg({ name: 'Johnnie Walker Blue Label', distillery: '조니워커 (디아지오) · 스코틀랜드', vintage: 0, ageYears: 0,
-      caskType: 'Blended Scotch · 희귀 원액 블렌드', serial: 'LG7A3091JW' }, t1))
+    await step('출고 + NFT 민팅', () => reg(1, { name: 'Johnnie Walker Blue Label', distillery: '조니워커 (디아지오) · 스코틀랜드', vintage: 0, ageYears: 0,
+      caskType: 'Blended Scotch · 희귀 원액 블렌드', serial: 'LG7A3091JW', image: '/bottles/johnnie-walker-blue-label.png' }, t1))
     await step('보관 위탁', () => admin.consign(1, wh.address))
     await step('창고 입고', () => W.checkIn(1, '본드 볼트 B-12 (온습도 제어 구역)'))
     await step('환경 기록', () => W.logEnvironment(1, 142, 66, '입고 점검'))
@@ -117,8 +126,8 @@ async function main() {
 
     console.log('▶ 병 #2 와일드터키 13년 — 판매·양도 후 개봉됨')
     const t2 = tag()
-    await step('출고', () => reg({ name: "Wild Turkey 13 Year Old Distiller's Reserve", distillery: '와일드터키 증류소 · 켄터키 로렌스버그', vintage: 2011, ageYears: 13,
-      caskType: 'New American Oak (#4 앨리게이터 차)', serial: 'WT13-2011-0427' }, t2))
+    await step('출고 + NFT 민팅', () => reg(2, { name: "Wild Turkey 13 Year Old Distiller's Reserve", distillery: '와일드터키 증류소 · 켄터키 로렌스버그', vintage: 2011, ageYears: 13,
+      caskType: 'New American Oak (#4 앨리게이터 차)', serial: 'WT13-2011-0427', image: '/bottles/wild-turkey-13.png' }, t2))
     await step('판매 등록', () => admin.list(2, eth('0.0001')))
     await step('김서준 구매', () => K.buy(2, { value: eth('0.0001') }))
     await step('이하은에게 양도', () => K.transfer(2, lee.address))
@@ -128,8 +137,8 @@ async function main() {
 
     console.log('▶ 병 #3 글렌피딕 15년 — 창고 입출고 후 2차 시장 매물')
     const t3 = tag()
-    await step('출고', () => reg({ name: 'Glenfiddich 15 Year Old Our Solera Fifteen', distillery: '글렌피딕 증류소 · 스페이사이드 더프타운', vintage: 2010, ageYears: 15,
-      caskType: '버번·셰리·뉴 오크 숙성 → 솔레라 배트 매링', serial: 'GF15-2010-0311' }, t3))
+    await step('출고 + NFT 민팅', () => reg(3, { name: 'Glenfiddich 15 Year Old Our Solera Fifteen', distillery: '글렌피딕 증류소 · 스페이사이드 더프타운', vintage: 2010, ageYears: 15,
+      caskType: '버번·셰리·뉴 오크 숙성 → 솔레라 배트 매링', serial: 'GF15-2010-0311', image: '/bottles/glenfiddich-15.png' }, t3))
     await step('이하은에게 양도', () => admin.transfer(3, lee.address))
     await step('보관 위탁', () => L.consign(3, wh.address))
     await step('창고 입고', () => W.checkIn(3, '본드 볼트 A-04'))
@@ -140,8 +149,8 @@ async function main() {
 
     console.log('▶ 병 #4 짐빔 화이트 — 증류소 직판 중')
     const t4 = tag()
-    await step('출고', () => reg({ name: 'Jim Beam Kentucky Straight Bourbon', distillery: '짐빔 증류소 · 켄터키 클레몬트', vintage: 0, ageYears: 0,
-      caskType: 'New Charred American Oak', serial: 'JB-L6278-1180' }, t4))
+    await step('출고 + NFT 민팅', () => reg(4, { name: 'Jim Beam Kentucky Straight Bourbon', distillery: '짐빔 증류소 · 켄터키 클레몬트', vintage: 0, ageYears: 0,
+      caskType: 'New Charred American Oak', serial: 'JB-L6278-1180', image: '/bottles/jim-beam-white.png' }, t4))
     await step('판매 등록', () => admin.list(4, eth('0.0001')))
     demoTags.push({ label: '진품 · 짐빔 화이트', bottleId: 4, address: t4.address, privateKey: t4.privateKey, opened: false })
 
@@ -160,6 +169,7 @@ async function main() {
     abi: artifact.abi,
     directory,
     demoTags,
+    metadataMirror, // IPFS CID → 웹 서버 사본 경로 (게이트웨이 장애 시 대체, 해시로 검증)
     deployedAt: new Date().toISOString(),
   }
   mkdirSync(resolve(here, '../src/deployments'), { recursive: true })

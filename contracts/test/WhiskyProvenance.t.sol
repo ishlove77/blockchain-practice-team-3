@@ -12,6 +12,9 @@ contract WhiskyProvenanceTest is Test {
     address alice = makeAddr("alice");
     address bob = makeAddr("bob");
 
+    string constant META_URI = "ipfs://bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy";
+    bytes32 constant META_HASH = keccak256('{"name":"Highland Reserve 30"}');
+
     uint256 tagKey = 0xA11CE;
     address tag;
 
@@ -27,7 +30,7 @@ contract WhiskyProvenanceTest is Test {
     function _register() internal returns (uint256) {
         vm.prank(distillery);
         return wp.registerBottle(
-            WhiskyProvenance.BottleInput("Highland Reserve 30", "Highland Distillery", 1995, 30, "Sherry", "HR30-001", tag)
+            WhiskyProvenance.BottleInput("Highland Reserve 30", "Highland Distillery", 1995, 30, "Sherry", "HR30-001", tag, META_URI, META_HASH)
         );
     }
 
@@ -49,14 +52,14 @@ contract WhiskyProvenanceTest is Test {
     function test_OnlyDistilleryCanRegister() public {
         vm.prank(alice);
         vm.expectRevert(WhiskyProvenance.NotDistillery.selector);
-        wp.registerBottle(WhiskyProvenance.BottleInput("x", "x", 1, 1, "x", "x", tag));
+        wp.registerBottle(WhiskyProvenance.BottleInput("x", "x", 1, 1, "x", "x", tag, "", bytes32(0)));
     }
 
     function test_TagCannotBeReused() public {
         _register();
         vm.prank(distillery);
         vm.expectRevert(WhiskyProvenance.TagAlreadyUsed.selector);
-        wp.registerBottle(WhiskyProvenance.BottleInput("y", "y", 1, 1, "y", "y", tag));
+        wp.registerBottle(WhiskyProvenance.BottleInput("y", "y", 1, 1, "y", "y", tag, "", bytes32(0)));
     }
 
     function test_StorageFlow() public {
@@ -173,5 +176,85 @@ contract WhiskyProvenanceTest is Test {
         vm.prank(alice);
         vm.expectRevert(WhiskyProvenance.NotAdmin.selector);
         wp.setParticipant(alice, WhiskyProvenance.Role.Distillery, "fake");
+    }
+    // ─────────────── ERC-721 · IPFS 메타데이터 ───────────────
+    function test_RegisterMintsNftToDistillery() public {
+        uint256 id = _register();
+        assertEq(wp.ownerOf(id), distillery);
+        assertEq(wp.balanceOf(distillery), 1);
+        assertEq(wp.tokenURI(id), META_URI);
+        assertEq(wp.metadataHash(id), META_HASH);
+        assertTrue(wp.supportsInterface(0x80ac58cd)); // ERC-721
+        assertTrue(wp.supportsInterface(0x5b5e139f)); // ERC-721 Metadata
+    }
+
+    function test_TokenURIRevertsForUnknownToken() public {
+        vm.expectRevert();
+        wp.tokenURI(99);
+    }
+
+    function test_StandardTransferIsRecordedInHistory() public {
+        uint256 id = _register();
+        vm.prank(distillery);
+        wp.list(id, 1 ether);
+
+        vm.prank(distillery);
+        wp.safeTransferFrom(distillery, alice, id);
+
+        WhiskyProvenance.Bottle memory b = wp.getBottle(id);
+        assertEq(b.owner, alice);
+        assertEq(wp.ownerOf(id), alice);
+        assertFalse(b.forSale); // 표준 전송도 판매 등록을 해제한다
+
+        WhiskyProvenance.Record[] memory h = wp.getHistory(id);
+        WhiskyProvenance.Record memory last = h[h.length - 1];
+        assertEq(uint8(last.kind), uint8(WhiskyProvenance.RecordKind.Transferred));
+        assertEq(last.actor, distillery);
+        assertEq(last.counterparty, alice);
+
+        // 이전 소유자는 더 이상 판매·양도할 수 없다
+        vm.prank(distillery);
+        vm.expectRevert(WhiskyProvenance.NotOwner.selector);
+        wp.list(id, 1 ether);
+    }
+
+    function test_ApprovedOperatorTransferIsRecorded() public {
+        uint256 id = _register();
+        vm.prank(distillery);
+        wp.approve(bob, id);
+        vm.prank(bob);
+        wp.transferFrom(distillery, alice, id);
+        assertEq(wp.getBottle(id).owner, alice);
+        WhiskyProvenance.Record[] memory h = wp.getHistory(id);
+        assertEq(h[h.length - 1].actor, bob);
+        assertEq(wp.getApproved(id), address(0));
+    }
+
+    function test_StrangerCannotTransferNft() public {
+        uint256 id = _register();
+        vm.prank(alice);
+        vm.expectRevert();
+        wp.transferFrom(distillery, alice, id);
+    }
+
+    function test_BuyMovesNftAndRecordsSoldOnce() public {
+        uint256 id = _register();
+        vm.prank(distillery);
+        wp.list(id, 1 ether);
+        vm.prank(alice);
+        wp.buy{value: 1 ether}(id);
+        assertEq(wp.ownerOf(id), alice);
+        WhiskyProvenance.Record[] memory h = wp.getHistory(id);
+        assertEq(h.length, 3); // 출고 · 판매 등록 · 판매 확정 (양도 기록이 중복되지 않음)
+        assertEq(uint8(h[2].kind), uint8(WhiskyProvenance.RecordKind.Sold));
+    }
+
+    function test_GiftTransferMovesNft() public {
+        uint256 id = _register();
+        vm.prank(distillery);
+        wp.transfer(id, bob);
+        assertEq(wp.ownerOf(id), bob);
+        assertEq(wp.getBottle(id).owner, bob);
+        assertEq(wp.historyLength(id), 2);
     }
 }

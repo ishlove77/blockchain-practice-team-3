@@ -5,7 +5,7 @@
 검수의 기준을 **내용물**에서 **이력**으로 옮깁니다.
 병에 붙은 NFC 봉인 태그에는 *병 ID와 서명키만* 들어가고, 출고 → 보관 → 거래 → 개봉까지의 모든 이력은 스마트 컨트랙트에 쌓입니다.
 
-**라이브:** https://whisky-provenance-ten.vercel.app (Sepolia 컨트랙트 [`0xC226…Cc814`](https://sepolia.etherscan.io/address/0xC226e7A46Fd806F457A93f039F32Dbf938cCc814)) · NFC 태그 URL 예: `https://whisky-provenance-ten.vercel.app/#/verify/1`
+**라이브:** https://whisky-provenance-ten.vercel.app (Sepolia 컨트랙트 [`0xF8DC…6d6d`](https://sepolia.etherscan.io/address/0xF8DC6c3F6eAE02C8A962B22adCc0733b301D6d6d)) · NFC 태그 URL 예: `https://whisky-provenance-ten.vercel.app/#/verify/1`
 
 > 현재 버전은 **NFC 하드웨어 없이** 웹 시뮬레이터로 태그를 대신합니다. 실물 NFC는 같은 인터페이스로 나중에 끼울 수 있게 분리해 두었습니다 → [docs/NFC.md](docs/NFC.md)
 

@@ -17,7 +17,7 @@ else
   echo "▶ 이미 실행 중인 노드 사용 (127.0.0.1:8545) — 처음부터 다시 하려면 노드를 종료 후 재실행"
 fi
 
-[ -f contracts/lib/forge-std/src/Test.sol ] || git submodule update --init --recursive
+[ -f contracts/lib/forge-std/src/Test.sol ] && [ -f contracts/lib/openzeppelin-contracts/contracts/token/ERC721/ERC721.sol ] || git submodule update --init --recursive
 
 echo "▶ 컨트랙트 빌드"
 (cd contracts && forge build --silent)
