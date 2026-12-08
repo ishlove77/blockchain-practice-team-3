@@ -4,8 +4,8 @@
   "chainId": 11155111,
   "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
   "explorer": "https://sepolia.etherscan.io",
-  "address": "0xd90B9De899FD4BaA52C3fBE989a5bB444f54E8A0",
-  "deployBlock": 12202069,
+  "address": "0xC226e7A46Fd806F457A93f039F32Dbf938cCc814",
+  "deployBlock": 12293410,
   "abi": [
     {
       "type": "constructor",
@@ -766,51 +766,58 @@
   "directory": [
     {
       "address": "0x0c83B63Ed5E6Cc67fd255719EB1d8d3c36726BFE",
-      "label": "하이랜드 크라운 증류소"
+      "label": "증류소 출고 계정 (데모)"
     },
     {
-      "address": "0xEc2b5A1b61a41Ed9f60b0dCB36e67EABf0d80c3b",
+      "address": "0xf555Da49c6fADaD9bdf2Fb102461a451689CcBf4",
       "label": "에든버러 보세창고"
     },
     {
-      "address": "0xF064FEA43Ae605B7a68F2Cb7468a8ca88cFA3764",
+      "address": "0xb4Eb40D226aA9F73077583483594f4ecf119D102",
       "label": "수집가 김서준"
     },
     {
-      "address": "0xC4b7095ABf107De25478e7EA4dB8090ceC8f44a3",
+      "address": "0xceF13c5DbF48FBC5f7720D07c6EceEACaf537075",
       "label": "수집가 이하은"
     }
   ],
   "demoTags": [
     {
-      "label": "진품 · Highland Crown 30",
+      "label": "진품 · 블루라벨 LG7A3091",
       "bottleId": 1,
-      "address": "0x00733aF1596F379a347a9203F47faE8D7eAD34C9",
-      "privateKey": "0x4f58d8daeb45f0195b75615e165d003ac820453be08d29ce8b12aa2cae837ff8",
+      "address": "0xEA702AA78F57Bc85BEE0052AD11D9F3802ac24f6",
+      "privateKey": "0x06db3c5b736b9e1a53f821a2d1ae4e2d5250f4b52fb2bf8c929ea29968f3444d",
       "opened": false
     },
     {
-      "label": "개봉됨 · Highland Crown 25",
+      "label": "개봉됨 · 와일드터키 13년",
       "bottleId": 2,
-      "address": "0xA431b6678a0d1c4B3b44D1344055F0C744b445a2",
-      "privateKey": "0x14485cfa618b14ae2fbbdee838fc692a4ef4c77af9fa3e5d7f0d4dfb42117738",
+      "address": "0x133B2B0566DfaA116cb3f6A1b41b4bed70b39a4A",
+      "privateKey": "0x35ae54fe7551e82628a1c6e0b8a5e6229cfc65972ba64cf416b45cb51e73e75c",
       "opened": true
     },
     {
-      "label": "진품 · Highland Crown 18",
+      "label": "진품 · 글렌피딕 15년",
       "bottleId": 3,
-      "address": "0x36E4eAe4f6ad1A0E9cff8c734a2095bb7789afb8",
-      "privateKey": "0xd3fdda3457c0cb03359b38030d3e98e5f0de275c73f7194a5ca1dcc9094ba09a",
+      "address": "0xe722EB67fe27058dc550685d5561c2918fdfbffD",
+      "privateKey": "0x42cc596af57fe7ba481cccb84ffb93b9613f0c9db0155a2117f482e1fbbbd91c",
       "opened": false
     },
     {
-      "label": "위조 · #1 ID 복제 태그",
+      "label": "진품 · 짐빔 화이트",
+      "bottleId": 4,
+      "address": "0x2B232E93949C0223Cf80cF04c0BdFbE1Ea1d32FA",
+      "privateKey": "0x2a7474eaebf4346cc1d1cee76df14d0fcac26451e586f8cafb285cfeba43b682",
+      "opened": false
+    },
+    {
+      "label": "위조 · 블루라벨 #1 복제 태그",
       "bottleId": 1,
-      "address": "0x949B68d4Bbd2fA7f0280e5e7aeCa44f347466f16",
-      "privateKey": "0xfb5efe9b1beea48917e41527e26a1cbc0f6b63b32aa2c19a0fea51a8d4696f3c",
+      "address": "0x98Df7C5025b4e373D935C3fbd1dEaa780e5D8F1d",
+      "privateKey": "0x99a600667e2529e0642d87b592a861794ce09477f2d44314804a49811d544083",
       "opened": false,
       "counterfeit": true
     }
   ],
-  "deployedAt": "2026-11-24T10:45:06.795Z"
+  "deployedAt": "2026-12-08T05:32:09.798Z"
 }

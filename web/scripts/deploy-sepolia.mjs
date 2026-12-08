@@ -59,10 +59,11 @@ async function main() {
 
   const at = (signer) => new ethers.Contract(address, artifact.abi, signer)
   const admin = at(deployer)
-  const directory = [{ address: me, label: '하이랜드 크라운 증류소' }]
+  const DIST = '증류소 출고 계정 (데모)'
+  const directory = [{ address: me, label: DIST }]
   const demoTags = []
 
-  await step('배포 지갑을 증류소로 등록', () => admin.setParticipant(me, 1, '하이랜드 크라운 증류소'))
+  await step('배포 지갑을 증류소로 등록', () => admin.setParticipant(me, 1, DIST))
 
   if (SEED) {
     console.log('▶ 데모 지갑 생성·충전 (창고 1, 수집가 2)')
@@ -96,11 +97,13 @@ async function main() {
     const K = at(new ethers.NonceManager(kim))
     const L = at(new ethers.NonceManager(lee))
     const tag = () => ethers.Wallet.createRandom()
-    const reg = (b, t) => admin.registerBottle({ ...b, distillery: '하이랜드 크라운 증류소', tag: t.address })
+    const reg = (b, t) => admin.registerBottle({ ...b, tag: t.address })
 
-    console.log('▶ 병 #1 Highland Crown 30 — 창고 보관 중 두 번 거래, 봉인 유지')
+    // 실제 제품을 바탕으로 한 시연용 가상 이력 (거래·보관·개봉 기록은 지어낸 것). 로컬 deploy.mjs 와 같은 병 구성.
+    console.log('▶ 병 #1 조니워커 블루라벨 — 창고 보관 중 두 번 거래, 봉인 유지')
     const t1 = tag()
-    await step('출고', () => reg({ name: 'Highland Crown 30 Year Old', vintage: 1994, ageYears: 30, caskType: 'Oloroso Sherry Butt', serial: 'HC30-1994-0042' }, t1))
+    await step('출고', () => reg({ name: 'Johnnie Walker Blue Label', distillery: '조니워커 (디아지오) · 스코틀랜드', vintage: 0, ageYears: 0,
+      caskType: 'Blended Scotch · 희귀 원액 블렌드', serial: 'LG7A3091JW' }, t1))
     await step('보관 위탁', () => admin.consign(1, wh.address))
     await step('창고 입고', () => W.checkIn(1, '본드 볼트 B-12 (온습도 제어 구역)'))
     await step('환경 기록', () => W.logEnvironment(1, 142, 66, '입고 점검'))
@@ -110,25 +113,40 @@ async function main() {
     await step('김서준 판매 등록', () => K.list(1, eth('0.0003')))
     await step('이하은 구매', () => L.buy(1, { value: eth('0.0003') }))
     await step('환경 기록', () => W.logEnvironment(1, 136, 67, '정기 점검'))
-    demoTags.push({ label: '진품 · Highland Crown 30', bottleId: 1, address: t1.address, privateKey: t1.privateKey, opened: false })
+    demoTags.push({ label: '진품 · 블루라벨 LG7A3091', bottleId: 1, address: t1.address, privateKey: t1.privateKey, opened: false })
 
-    console.log('▶ 병 #2 Highland Crown 25 — 판매 후 개봉됨')
+    console.log('▶ 병 #2 와일드터키 13년 — 판매·양도 후 개봉됨')
     const t2 = tag()
-    await step('출고', () => reg({ name: 'Highland Crown 25 Year Old', vintage: 2000, ageYears: 25, caskType: 'First-fill Bourbon Barrel', serial: 'HC25-2000-0107' }, t2))
+    await step('출고', () => reg({ name: "Wild Turkey 13 Year Old Distiller's Reserve", distillery: '와일드터키 증류소 · 켄터키 로렌스버그', vintage: 2011, ageYears: 13,
+      caskType: 'New American Oak (#4 앨리게이터 차)', serial: 'WT13-2011-0427' }, t2))
     await step('판매 등록', () => admin.list(2, eth('0.0001')))
     await step('김서준 구매', () => K.buy(2, { value: eth('0.0001') }))
+    await step('이하은에게 양도', () => K.transfer(2, lee.address))
     const sig = await t2.signMessage(ethers.getBytes(await admin.openedDigest(2)))
-    await step('개봉 기록 (태그 서명)', () => K.reportOpened(2, sig))
-    demoTags.push({ label: '개봉됨 · Highland Crown 25', bottleId: 2, address: t2.address, privateKey: t2.privateKey, opened: true })
+    await step('개봉 기록 (태그 서명)', () => L.reportOpened(2, sig))
+    demoTags.push({ label: '개봉됨 · 와일드터키 13년', bottleId: 2, address: t2.address, privateKey: t2.privateKey, opened: true })
 
-    console.log('▶ 병 #3 Highland Crown 18 — 증류소 직판 중')
+    console.log('▶ 병 #3 글렌피딕 15년 — 창고 입출고 후 2차 시장 매물')
     const t3 = tag()
-    await step('출고', () => reg({ name: 'Highland Crown 18 Year Old', vintage: 2008, ageYears: 18, caskType: 'European Oak', serial: 'HC18-2008-1180' }, t3))
-    await step('판매 등록', () => admin.list(3, eth('0.0001')))
-    demoTags.push({ label: '진품 · Highland Crown 18', bottleId: 3, address: t3.address, privateKey: t3.privateKey, opened: false })
+    await step('출고', () => reg({ name: 'Glenfiddich 15 Year Old Our Solera Fifteen', distillery: '글렌피딕 증류소 · 스페이사이드 더프타운', vintage: 2010, ageYears: 15,
+      caskType: '버번·셰리·뉴 오크 숙성 → 솔레라 배트 매링', serial: 'GF15-2010-0311' }, t3))
+    await step('이하은에게 양도', () => admin.transfer(3, lee.address))
+    await step('보관 위탁', () => L.consign(3, wh.address))
+    await step('창고 입고', () => W.checkIn(3, '본드 볼트 A-04'))
+    await step('환경 기록', () => W.logEnvironment(3, 155, 62, '정기 점검'))
+    await step('창고 반출', () => W.checkOut(3, '소유자 요청 반출'))
+    await step('판매 등록', () => L.list(3, eth('0.0002')))
+    demoTags.push({ label: '진품 · 글렌피딕 15년', bottleId: 3, address: t3.address, privateKey: t3.privateKey, opened: false })
+
+    console.log('▶ 병 #4 짐빔 화이트 — 증류소 직판 중')
+    const t4 = tag()
+    await step('출고', () => reg({ name: 'Jim Beam Kentucky Straight Bourbon', distillery: '짐빔 증류소 · 켄터키 클레몬트', vintage: 0, ageYears: 0,
+      caskType: 'New Charred American Oak', serial: 'JB-L6278-1180' }, t4))
+    await step('판매 등록', () => admin.list(4, eth('0.0001')))
+    demoTags.push({ label: '진품 · 짐빔 화이트', bottleId: 4, address: t4.address, privateKey: t4.privateKey, opened: false })
 
     const fake = tag()
-    demoTags.push({ label: '위조 · #1 ID 복제 태그', bottleId: 1, address: fake.address, privateKey: fake.privateKey, opened: false, counterfeit: true })
+    demoTags.push({ label: '위조 · 블루라벨 #1 복제 태그', bottleId: 1, address: fake.address, privateKey: fake.privateKey, opened: false, counterfeit: true })
   }
 
   const out = {

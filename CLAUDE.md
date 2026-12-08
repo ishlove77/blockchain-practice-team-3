@@ -4,7 +4,7 @@
 
 - 구조: `contracts/` Foundry(Solidity) · `web/` Vite+React+ethers v6 · `docs/NFC.md` 실물 NFC 연동
 - 검증: `cd contracts && forge test` / `cd web && npm run build && npx oxlint src` / `./run.sh` 로 로컬 실행
-- 라이브: https://whisky-provenance-ten.vercel.app (Sepolia `0xd90B9De899FD4BaA52C3fBE989a5bB444f54E8A0`), `main` push → Vercel 자동 배포
+- 라이브: https://whisky-provenance-ten.vercel.app (Sepolia `0xC226e7A46Fd806F457A93f039F32Dbf938cCc814`), `main` push → Vercel 자동 배포
 
 규칙
 - 서명 digest 규칙은 `WhiskyProvenance.sol` · `web/src/lib/nfc/digest.js` · `docs/NFC.md` 세 곳을 함께 수정
